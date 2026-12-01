@@ -1,0 +1,3377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<title>CALC4PHYX — SPM Physics Trials</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#070b14;--ink:#e9eff9;--dim:#93a4c0;--line:rgba(140,170,220,.16);
+  --cyan:#3ce0d0;--green:#5ef08a;--amber:#ffc247;--red:#ff6b7d;--violet:#a78bfa;
+  --card:linear-gradient(160deg,rgba(26,39,64,.95),rgba(11,18,32,.95));
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Mono",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+html,body{margin:0;padding:0}
+body{
+  min-height:100dvh;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;
+  background:
+    radial-gradient(900px 520px at 12% -12%,rgba(23,86,110,.55),transparent 62%),
+    radial-gradient(760px 460px at 105% -5%,rgba(70,32,110,.5),transparent 58%),
+    radial-gradient(700px 700px at 50% 120%,rgba(20,70,60,.25),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+}
+#app{max-width:860px;margin:0 auto;padding:0 14px 136px}
+a{color:var(--cyan)}
+button{font:inherit;color:inherit}
+.mono{font-family:var(--mono)}
+.dim{color:var(--dim)}
+h1,h2,h3{margin:0;line-height:1.25}
+
+/* ---- hud ---- */
+.hud{position:sticky;top:0;z-index:20;padding:10px 0 8px;
+  background:linear-gradient(180deg,rgba(7,11,20,.97),rgba(7,11,20,.75) 70%,transparent);
+  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.hud-in{display:flex;align-items:center;gap:10px}
+.rank{display:flex;align-items:center;gap:10px;min-width:0;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:7px 12px 7px 7px;cursor:pointer}
+.rank-lv{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:grid;place-items:center;
+  font-family:var(--mono);font-weight:800;font-size:18px;color:#04121a;
+  background:linear-gradient(160deg,var(--cyan),#6ff0b0);box-shadow:0 0 22px rgba(60,224,208,.35)}
+.rank b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.rank small{color:var(--dim);font-family:var(--mono);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.hud-right{margin-left:auto;min-width:0;display:flex;align-items:center;gap:9px;flex:1;justify-content:flex-end}
+.xp{height:8px;width:min(180px,30vw);border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.xp i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--cyan));transition:width .4s ease}
+.icon{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;
+  width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;font-size:16px;cursor:pointer;padding:0}
+.icon:active{transform:scale(.95)}
+
+/* ---- hero ---- */
+.hero{padding:16px 0 4px}
+.hero h1{margin:6px 0 2px;font-family:var(--mono);font-size:clamp(24px,7vw,38px);letter-spacing:.16em;
+  background:linear-gradient(90deg,#fff,var(--cyan) 55%,var(--violet));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:var(--dim);text-transform:uppercase}
+.sub{color:var(--dim);font-size:13.5px;margin:2px 0 0}
+
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0;overflow-wrap:anywhere}
+.stat b{display:block;font-family:var(--mono);font-size:19px;line-height:1.2}
+.stat small{color:var(--dim);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+
+.modes{display:grid;gap:10px;margin-top:14px}
+.rows,.rows.two,.badges,.modes{grid-auto-rows:auto}
+.mode{display:flex;gap:13px;align-items:center;width:100%;text-align:left;background:var(--card);
+  border:1px solid var(--line);border-radius:18px;padding:13px 14px;cursor:pointer;position:relative;overflow:hidden}
+.mode:active{transform:scale(.995)}
+.mode .g{font-size:24px;width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:14px;
+  background:rgba(60,224,208,.1);border:1px solid rgba(60,224,208,.25)}
+.mode h3{font-size:15.5px}
+.mode p{margin:2px 0 0;color:var(--dim);font-size:12.5px}
+.mode .tag{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--amber);text-align:right;align-self:flex-start;padding-top:2px}
+
+/* ---- sections ---- */
+.sect{margin-top:22px}
+.sect-h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.sect-h h2{font-size:15px;letter-spacing:.04em;text-transform:uppercase;font-family:var(--mono);color:#cfdcef}
+.sect-h span{color:var(--dim);font-size:12px}
+
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;padding:11px 13px;cursor:pointer;text-align:left;width:100%}
+.row:active{transform:scale(.995)}
+.row .t{font-weight:600;font-size:14.5px}
+.row .s{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin-top:1px}
+.row .chev{font-family:var(--mono);color:var(--dim);font-size:16px}
+.row .done{color:var(--green)}
+
+.meter{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .4s}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px}
+.card+.card{margin-top:10px}
+.card h3{font-size:16px;margin-bottom:6px}
+.card p{margin:6px 0 0;font-size:14px}
+.label{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:2px}
+
+.eq{font-family:var(--mono);color:var(--cyan);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:999px;
+  padding:3px 9px;color:var(--dim);background:rgba(255,255,255,.03)}
+.chip.on{color:#04121a;background:var(--green);border-color:var(--green)}
+
+/* ---- buttons ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;
+  padding:10px 18px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  cursor:pointer;font-weight:600;font-size:14.5px}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:linear-gradient(160deg,rgba(60,224,208,.98),rgba(94,240,138,.92));color:#04121a;border:0;
+  box-shadow:0 12px 32px -14px rgba(60,224,208,.85)}
+.btn.ghost{background:transparent}
+.btn.danger{border-color:rgba(255,107,125,.5);color:var(--red)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* ---- question ---- */
+.qhead{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11.5px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.qhead .sp{flex:1}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-top:10px}
+.qstem{font-size:16px;font-weight:600;margin:0 0 8px;line-height:1.45}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:12px 13px;border-radius:14px;
+  border:1px solid var(--line);background:rgba(255,255,255,.03);color:inherit;font:inherit;margin:0 0 8px;cursor:pointer;font-size:14.5px}
+.opt .k{font-family:var(--mono);color:var(--cyan);font-weight:700;min-width:1.1em}
+.opt:active{transform:scale(.995)}
+.opt.right{border-color:rgba(94,240,138,.7);background:rgba(94,240,138,.13)}
+.opt.right .k{color:var(--green)}
+.opt.wrong{border-color:rgba(255,107,125,.7);background:rgba(255,107,125,.12)}
+.opt.wrong .k{color:var(--red)}
+.opt:disabled{cursor:default;opacity:.85}
+
+.fb{margin-top:10px;border-radius:14px;padding:12px 13px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:14px}
+.fb.good{border-color:rgba(94,240,138,.45);background:rgba(94,240,138,.08)}
+.fb.bad{border-color:rgba(255,107,125,.45);background:rgba(255,107,125,.08)}
+.fb .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+
+.timer{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:12px}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .25s linear}
+.timer.low i{background:var(--red)}
+.timer-txt{font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-top:4px;display:flex;justify-content:space-between}
+
+/* ---- formula solving ---- */
+.formula-head{background:linear-gradient(160deg,rgba(60,224,208,.12),rgba(20,30,50,.6));
+  border:1px solid rgba(60,224,208,.32);border-radius:18px;padding:16px}
+.formula-head h2{font-size:18px}
+.formula-head .eq{font-size:clamp(18px,5vw,24px);font-weight:700;margin:4px 0 0;color:#eafffb}
+.formula-head .unit{font-size:12.5px;color:var(--dim)}
+.field{display:grid;gap:4px;margin:12px 0}
+.field .fl{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--dim)}
+.field .fl b{color:var(--ink);font-family:var(--mono);font-weight:600}
+input[type=text]{width:100%;background:rgba(0,0,0,.38);border:1px solid rgba(140,170,220,.28);
+  border-radius:12px;padding:12px 13px;color:var(--ink);font-family:var(--mono);font-size:16px}
+input[type=text]::placeholder{color:rgba(147,164,192,.6)}
+input[type=text]:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(60,224,208,.15)}
+.result{margin-top:14px;border-radius:18px;padding:16px;border:1px solid rgba(94,240,138,.4);
+  background:linear-gradient(160deg,rgba(94,240,138,.15),rgba(60,224,208,.06))}
+.result .big{font-family:var(--mono);font-size:clamp(20px,6vw,28px);font-weight:800;word-break:break-word}
+.result .err{border:0;background:none;padding:0;color:var(--red)}
+.work{font-family:var(--mono);font-size:13px;color:#cfe0f5;background:rgba(0,0,0,.3);
+  border:1px solid var(--line);border-radius:12px;padding:10px 12px;white-space:pre-wrap;overflow-x:auto;margin-top:10px}
+.notes{margin-top:12px;display:grid;gap:8px}
+.note-box{border-left:2px solid rgba(60,224,208,.5);padding:2px 0 2px 10px;font-size:13.5px;color:#cfdcef}
+.note-box .mono{white-space:pre-wrap;display:block;margin-top:2px;line-height:1.5}
+.note-box.warn{border-color:rgba(255,194,71,.7)}
+
+/* ---- notes / codex ---- */
+.pt{display:flex;gap:10px;margin:10px 0;font-size:14px}
+.pt .n{font-family:var(--mono);color:var(--cyan);font-size:12px;padding-top:2px}
+.trap{display:flex;gap:9px;margin:8px 0;font-size:13.5px;color:#f0e2c2}
+.trap .d{color:var(--amber)}
+
+/* ---- progress ---- */
+.big-lv{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);
+  border-radius:20px;padding:16px}
+.ring{position:relative;width:78px;height:78px;flex:0 0 78px}
+.ring svg{transform:rotate(-90deg)}
+.ring .lbl{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-family:var(--mono)}
+.ring .lbl b{font-size:22px;line-height:1}
+.ring .lbl small{font-size:9px;color:var(--dim);letter-spacing:.1em}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px;margin-top:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 10px;
+  font-size:11.5px;display:flex;gap:7px;align-items:center;color:#dbe7f7}
+.badge .g{font-size:17px}
+.badge.off{opacity:.34;filter:grayscale(1)}
+.badge.on{border-color:rgba(60,224,208,.42);box-shadow:inset 0 0 22px rgba(60,224,208,.06)}
+
+/* ---- tabs ---- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  background:linear-gradient(0deg,rgba(6,10,18,.99),rgba(6,10,18,.9) 70%,transparent)}
+.tabbar-in{max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;
+  background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px}
+.tab{background:none;border:0;border-radius:13px;padding:7px 1px;min-width:0;display:flex;flex-direction:column;gap:2px;
+  align-items:center;cursor:pointer;color:var(--dim);font-size:9.5px;letter-spacing:.03em}
+.tab .g{font-size:17px;line-height:1}
+.tab.on{color:var(--ink);background:rgba(60,224,208,.13);box-shadow:inset 0 0 0 1px rgba(60,224,208,.35)}
+
+/* ---- toast ---- */
+#toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,18px);opacity:0;pointer-events:none;
+  background:rgba(10,20,32,.97);border:1px solid rgba(60,224,208,.5);color:var(--ink);
+  padding:10px 16px;border-radius:999px;font-size:13px;z-index:60;transition:.25s;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---- motion ---- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#screen{animation:fadeUp .22s ease}
+@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+.pop{animation:pop .25s ease}
+@media (prefers-reduced-motion:reduce){
+  #screen{animation:none}.pop{animation:none}.timer i,.xp i,.meter i{transition:none}
+}
+@media (min-width:620px){
+  .modes{grid-template-columns:1fr 1fr}
+  .rows.two{grid-template-columns:1fr 1fr}
+  #app{padding-bottom:150px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">CALC4PHYX needs JavaScript. Turn it on and reload.</p></noscript>
+<script>
+/* =========================================================================
+   engine.js — the maths kit and the solvers, ported from the C.
+   Nothing here touches the DOM, so it can be tested on its own.
+   ========================================================================= */
+
+/* ---------------- number formatting ---------------- */
+
+const SUP = { "0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","-":"⁻" };
+
+function sup(n){
+  return String(n).split("").map(c => SUP[c] || "").join("");
+}
+
+/* like printf("%.4g") */
+function g4(v){
+  if (v === 0) return "0";
+  let s = v.toPrecision(4);
+  if (s.indexOf("e") >= 0) s = Number(s).toString();
+  if (s.indexOf(".") >= 0) s = s.replace(/0+$/,"").replace(/\.$/,"");
+  return s;
+}
+
+/* like the C numToText(): plain for everyday values, 6.63×10⁻³⁴ for the rest */
+function numToText(v){
+  if (Object.is(v, -0)) v = 0;
+  const a = Math.abs(v);
+  if (a !== 0 && (a >= 1e5 || a < 1e-3)){
+    const parts = v.toExponential(3).split("e");
+    let mant = parts[0];
+    if (mant.indexOf(".") >= 0) mant = mant.replace(/0+$/,"").replace(/\.$/,"");
+    return mant + "×10" + sup(parseInt(parts[1], 10));
+  }
+  return g4(v);
+}
+
+function fmtUnit(u){ return (u && u.length) ? " " + u : ""; }
+
+/* ---------------- solving ---------------- */
+
+const BAD = "This symbol cannot be found from this equation.";
+
+function die(msg){ const e = new Error(msg); e.user = msg; throw e; }
+function need(v, what){ if (v === 0) die(what + " is zero, so this form cannot be used."); }
+
+function sq(x){ return x * x; }
+
+/* v = u + at */
+function sol_vuat(x,t){
+  switch(t){
+    case 0: x[0] = x[1] + x[2]*x[3]; return;
+    case 1: x[1] = x[0] - x[2]*x[3]; return;
+    case 2: need(x[3],"the time t"); x[2] = (x[0]-x[1])/x[3]; return;
+    case 3: need(x[2],"the acceleration a"); x[3] = (x[0]-x[1])/x[2]; return;
+  }
+  die(BAD);
+}
+
+/* s = ut + ½at² */
+function sol_suat(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*x[3] + 0.5*x[2]*x[3]*x[3]; return;
+    case 1: need(x[3],"the time t"); x[1] = (x[0] - 0.5*x[2]*x[3]*x[3])/x[3]; return;
+    case 2: need(x[3],"the time t"); x[2] = 2*(x[0]-x[1]*x[3])/(x[3]*x[3]); return;
+    case 3: {
+      const u = x[1], a = x[2], s = x[0];
+      if (a === 0){
+        if (u === 0) die("With a = 0 and u = 0 the body never moves, so t has no value.");
+        x[3] = s/u; return;
+      }
+      const disc = u*u + 2*a*s;
+      if (disc < 0) die("No real time: u² + 2as is negative for these values.");
+      const root = Math.sqrt(disc);
+      x[3] = (-u + root)/a;
+      if (x[3] < 0) x[3] = (-u - root)/a;
+      if (x[3] < 0) die("Both roots are negative, so these values describe no forward motion.");
+      return;
+    }
+  }
+  die(BAD);
+}
+
+/* v² = u² + 2as */
+function sol_v2u2as(x,t){
+  let s;
+  switch(t){
+    case 0:
+      s = x[1]*x[1] + 2*x[2]*x[3];
+      if (s < 0) die("v² would be negative: no real final velocity for these values.");
+      x[0] = Math.sqrt(s); return;
+    case 1:
+      s = x[0]*x[0] - 2*x[2]*x[3];
+      if (s < 0) die("u² would be negative: no real initial velocity for these values.");
+      x[1] = Math.sqrt(s); return;
+    case 2: need(x[3],"the displacement s"); x[2] = (x[0]*x[0]-x[1]*x[1])/(2*x[3]); return;
+    case 3: need(x[2],"the acceleration a"); x[3] = (x[0]*x[0]-x[1]*x[1])/(2*x[2]); return;
+  }
+  die(BAD);
+}
+
+/* a = (v − u)/t */
+function sol_accel(x,t){
+  switch(t){
+    case 0: need(x[3],"the time t"); x[0] = (x[1]-x[2])/x[3]; return;
+    case 1: x[1] = x[2] + x[0]*x[3]; return;
+    case 2: x[2] = x[1] - x[0]*x[3]; return;
+    case 3: need(x[0],"the acceleration a"); x[3] = (x[1]-x[2])/x[0]; return;
+  }
+  die(BAD);
+}
+
+/* p = mv */
+function sol_momentum(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*x[2]; return;
+    case 1: need(x[2],"the velocity v"); x[1] = x[0]/x[2]; return;
+    case 2: need(x[1],"the mass m"); x[2] = x[0]/x[1]; return;
+  }
+  die(BAD);
+}
+
+/* F = ma */
+function sol_fma(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*x[2]; return;
+    case 1: need(x[2],"the acceleration a"); x[1] = x[0]/x[2]; return;
+    case 2: need(x[1],"the mass m"); x[2] = x[0]/x[1]; return;
+  }
+  die(BAD);
+}
+
+/* J = Ft */
+function sol_impulse(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*x[2]; return;
+    case 1: need(x[2],"the contact time t"); x[1] = x[0]/x[2]; return;
+    case 2: need(x[1],"the force F"); x[2] = x[0]/x[1]; return;
+  }
+  die(BAD);
+}
+
+/* F = (mv − mu)/t */
+function sol_impforce(x,t){
+  switch(t){
+    case 0: need(x[4],"the contact time t"); x[0] = x[1]*(x[2]-x[3])/x[4]; return;
+    case 1:
+      if (x[2]-x[3] === 0) die("v = u, so the momentum did not change and m cannot be found.");
+      x[1] = x[0]*x[4]/(x[2]-x[3]); return;
+    case 2: need(x[1],"the mass m"); x[2] = x[3] + x[0]*x[4]/x[1]; return;
+    case 3: need(x[1],"the mass m"); x[3] = x[2] - x[0]*x[4]/x[1]; return;
+    case 4: need(x[0],"the force F"); x[4] = x[1]*(x[2]-x[3])/x[0]; return;
+  }
+  die(BAD);
+}
+
+/* W = mg */
+function sol_weight(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*x[2]; return;
+    case 1: need(x[2],"the field strength g"); x[1] = x[0]/x[2]; return;
+    case 2: need(x[1],"the mass m"); x[2] = x[0]/x[1]; return;
+  }
+  die(BAD);
+}
+
+/* F = G m₁m₂/r² */
+function sol_grav(x,t){
+  switch(t){
+    case 0: need(x[3],"the separation r"); x[0] = x[4]*x[1]*x[2]/(x[3]*x[3]); return;
+    case 1:
+      if (x[2] === 0 || x[4] === 0) die("m₂ and G must both be non-zero here.");
+      x[1] = x[0]*x[3]*x[3]/(x[4]*x[2]); return;
+    case 2:
+      if (x[1] === 0 || x[4] === 0) die("m₁ and G must both be non-zero here.");
+      x[2] = x[0]*x[3]*x[3]/(x[4]*x[1]); return;
+    case 3:
+      if (x[0] === 0 || x[4] === 0) die("F and G must both be non-zero here.");
+      x[3] = Math.sqrt(x[4]*x[1]*x[2]/x[0]); return;
+    case 4:
+      if (x[1] === 0 || x[2] === 0 || x[3] === 0) die("m₁, m₂ and r must all be non-zero here.");
+      x[4] = x[0]*x[3]*x[3]/(x[1]*x[2]); return;
+  }
+  die(BAD);
+}
+
+/* g = GM/r² */
+function sol_gfield(x,t){
+  switch(t){
+    case 0: need(x[3],"the distance r"); x[0] = x[1]*x[2]/(x[3]*x[3]); return;
+    case 1:
+      if (x[2] === 0 || x[3] === 0) die("M and r must both be non-zero here.");
+      x[1] = x[0]*x[3]*x[3]/x[2]; return;
+    case 2:
+      if (x[1] === 0 || x[3] === 0) die("G and r must both be non-zero here.");
+      x[2] = x[0]*x[3]*x[3]/x[1]; return;
+    case 3: need(x[0],"the field strength g"); x[3] = Math.sqrt(x[1]*x[2]/x[0]); return;
+  }
+  die(BAD);
+}
+
+/* T²/r³ = k */
+function sol_kepler(x,t){
+  switch(t){
+    case 0:
+      if (x[2] < 0) die("The constant k cannot be negative here.");
+      x[0] = Math.sqrt(x[2]*x[1]*x[1]*x[1]); return;
+    case 1:
+      if (x[2] <= 0) die("The constant k must be positive to find r.");
+      x[1] = Math.cbrt(x[0]*x[0]/x[2]); return;
+    case 2: need(x[1],"the orbital radius r"); x[2] = x[0]*x[0]/(x[1]*x[1]*x[1]); return;
+  }
+  die(BAD);
+}
+
+/* v = √(GM/r) */
+function sol_orbit(x,t){
+  switch(t){
+    case 0: need(x[3],"the orbital radius r"); x[0] = Math.sqrt(x[1]*x[2]/x[3]); return;
+    case 1:
+      if (x[2] === 0 || x[3] === 0) die("M and r must both be non-zero here.");
+      x[1] = x[0]*x[0]*x[3]/x[2]; return;
+    case 2: need(x[1],"the gravitational constant G"); x[2] = x[0]*x[0]*x[3]/x[1]; return;
+    case 3: need(x[0],"the orbital speed v"); x[3] = x[1]*x[2]/(x[0]*x[0]); return;
+  }
+  die(BAD);
+}
+
+/* Q = mcθ */
+function sol_heatmc(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*x[2]*x[3]; return;
+    case 1:
+      if (x[2] === 0 || x[3] === 0) die("c and θ must both be non-zero to find m.");
+      x[1] = x[0]/(x[2]*x[3]); return;
+    case 2:
+      if (x[1] === 0 || x[3] === 0) die("m and θ must both be non-zero to find c.");
+      x[2] = x[0]/(x[1]*x[3]); return;
+    case 3:
+      if (x[1] === 0 || x[2] === 0) die("m and c must both be non-zero to find θ.");
+      x[3] = x[0]/(x[1]*x[2]); return;
+  }
+  die(BAD);
+}
+
+/* Q = mL */
+function sol_latent(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*x[2]; return;
+    case 1: need(x[2],"the specific latent heat L"); x[1] = x[0]/x[2]; return;
+    case 2: need(x[1],"the mass m"); x[2] = x[0]/x[1]; return;
+  }
+  die(BAD);
+}
+
+/* p₁V₁/T₁ = p₂V₂/T₂ */
+function sol_gasgen(x,t){
+  switch(t){
+    case 0:
+      need(x[1],"the volume V₁"); need(x[5],"the temperature T₂"); need(x[4],"the volume V₂");
+      x[0] = x[3]*x[4]*x[2]/(x[5]*x[1]); return;
+    case 1:
+      need(x[0],"the pressure p₁"); need(x[5],"the temperature T₂");
+      x[1] = x[3]*x[4]*x[2]/(x[5]*x[0]); return;
+    case 2:
+      need(x[3],"the pressure p₂"); need(x[4],"the volume V₂");
+      x[2] = x[0]*x[1]*x[5]/(x[3]*x[4]); return;
+    case 3:
+      need(x[2],"the temperature T₁"); need(x[4],"the volume V₂");
+      x[3] = x[0]*x[1]*x[5]/(x[2]*x[4]); return;
+    case 4:
+      need(x[2],"the temperature T₁"); need(x[3],"the pressure p₂");
+      x[4] = x[0]*x[1]*x[5]/(x[2]*x[3]); return;
+    case 5:
+      need(x[0],"the pressure p₁"); need(x[1],"the volume V₁");
+      x[5] = x[3]*x[4]*x[2]/(x[0]*x[1]); return;
+  }
+  die(BAD);
+}
+
+/* p₁V₁ = p₂V₂ */
+function sol_boyle(x,t){
+  switch(t){
+    case 0: need(x[1],"the volume V₁"); x[0] = x[2]*x[3]/x[1]; return;
+    case 1: need(x[0],"the pressure p₁"); x[1] = x[2]*x[3]/x[0]; return;
+    case 2: need(x[3],"the volume V₂"); x[2] = x[0]*x[1]/x[3]; return;
+    case 3: need(x[2],"the pressure p₂"); x[3] = x[0]*x[1]/x[2]; return;
+  }
+  die(BAD);
+}
+
+/* V₁/T₁ = V₂/T₂ */
+function sol_charles(x,t){
+  switch(t){
+    case 0: need(x[3],"the temperature T₂"); x[0] = x[2]*x[1]/x[3]; return;
+    case 1: need(x[2],"the volume V₂"); x[1] = x[0]*x[3]/x[2]; return;
+    case 2: need(x[1],"the temperature T₁"); x[2] = x[0]*x[3]/x[1]; return;
+    case 3: need(x[0],"the volume V₁"); x[3] = x[2]*x[1]/x[0]; return;
+  }
+  die(BAD);
+}
+
+/* p₁/T₁ = p₂/T₂ */
+function sol_plaw(x,t){
+  switch(t){
+    case 0: need(x[3],"the temperature T₂"); x[0] = x[2]*x[1]/x[3]; return;
+    case 1: need(x[2],"the pressure p₂"); x[1] = x[0]*x[3]/x[2]; return;
+    case 2: need(x[1],"the temperature T₁"); x[2] = x[0]*x[3]/x[1]; return;
+    case 3: need(x[0],"the pressure p₁"); x[3] = x[2]*x[1]/x[0]; return;
+  }
+  die(BAD);
+}
+
+/* v = fλ */
+function sol_wave(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*x[2]; return;
+    case 1: need(x[2],"the wavelength λ"); x[1] = x[0]/x[2]; return;
+    case 2: need(x[1],"the frequency f"); x[2] = x[0]/x[1]; return;
+  }
+  die(BAD);
+}
+
+/* T = 1/f */
+function sol_period(x,t){
+  if (t === 0){ need(x[1],"the frequency f"); x[0] = 1/x[1]; return; }
+  if (t === 1){ need(x[0],"the period T"); x[1] = 1/x[0]; return; }
+  die(BAD);
+}
+
+/* λ = ax/D */
+function sol_interf(x,t){
+  switch(t){
+    case 0: need(x[3],"the distance D"); x[0] = x[1]*x[2]/x[3]; return;
+    case 1: need(x[2],"the fringe separation x"); x[1] = x[0]*x[3]/x[2]; return;
+    case 2: need(x[1],"the source separation a"); x[2] = x[0]*x[3]/x[1]; return;
+    case 3: need(x[0],"the wavelength λ"); x[3] = x[1]*x[2]/x[0]; return;
+  }
+  die(BAD);
+}
+
+/* n = sin i / sin r, degrees */
+function sol_snell(x,t){
+  switch(t){
+    case 0: {
+      const sr = Math.sin(x[2]*Math.PI/180);
+      if (Math.abs(sr) < 1e-12) die("sin r = 0, so the refractive index cannot be found.");
+      const si = Math.sin(x[1]*Math.PI/180);
+      x[0] = si/sr; return;
+    }
+    case 1: {
+      const s = x[0]*Math.sin(x[2]*Math.PI/180);
+      if (s > 1 || s < -1) die("n sin r is greater than 1: no real angle of incidence.");
+      x[1] = Math.asin(s)*180/Math.PI; return;
+    }
+    case 2: {
+      need(x[0],"the refractive index n");
+      const s = Math.sin(x[1]*Math.PI/180)/x[0];
+      if (s > 1 || s < -1) die("sin i / n is greater than 1: no real angle of refraction.");
+      x[2] = Math.asin(s)*180/Math.PI; return;
+    }
+  }
+  die(BAD);
+}
+
+/* n = real depth / apparent depth */
+function sol_depth(x,t){
+  switch(t){
+    case 0: need(x[2],"the apparent depth"); x[0] = x[1]/x[2]; return;
+    case 1: x[1] = x[0]*x[2]; return;
+    case 2: need(x[0],"the refractive index n"); x[2] = x[1]/x[0]; return;
+  }
+  die(BAD);
+}
+
+/* n = 1/sin c */
+function sol_crit(x,t){
+  if (t === 0){
+    const sc = Math.sin(x[1]*Math.PI/180);
+    if (Math.abs(sc) < 1e-12) die("The critical angle cannot be 0° or 180°.");
+    x[0] = 1/sc; return;
+  }
+  if (t === 1){
+    need(x[0],"the refractive index n");
+    if (x[0] < 1) die("n is below 1, so no total internal reflection can occur.");
+    x[1] = Math.asin(1/x[0])*180/Math.PI; return;
+  }
+  die(BAD);
+}
+
+/* 1/f = 1/u + 1/v */
+function sol_lens(x,t){
+  switch(t){
+    case 0:
+      if (x[1]+x[2] === 0) die("u + v is zero, so f cannot be found.");
+      x[0] = x[1]*x[2]/(x[1]+x[2]); return;
+    case 1:
+      if (x[2]-x[0] === 0) die("v = f, so the object distance cannot be found.");
+      x[1] = x[0]*x[2]/(x[2]-x[0]); return;
+    case 2:
+      if (x[1]-x[0] === 0) die("u = f, so the image distance cannot be found.");
+      x[2] = x[0]*x[1]/(x[1]-x[0]); return;
+  }
+  die(BAD);
+}
+
+/* m = v/u */
+function sol_mag_vu(x,t){
+  switch(t){
+    case 0: need(x[2],"the object distance u"); x[0] = x[1]/x[2]; return;
+    case 1: x[1] = x[0]*x[2]; return;
+    case 2: need(x[0],"the magnification m"); x[2] = x[1]/x[0]; return;
+  }
+  die(BAD);
+}
+
+/* m = hᵢ/hₒ */
+function sol_mag_h(x,t){
+  switch(t){
+    case 0: need(x[2],"the object height hₒ"); x[0] = x[1]/x[2]; return;
+    case 1: x[1] = x[0]*x[2]; return;
+    case 2: need(x[0],"the magnification m"); x[2] = x[1]/x[0]; return;
+  }
+  die(BAD);
+}
+
+/* Fₓ = F cos θ */
+function sol_fx(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*Math.cos(x[2]*Math.PI/180); return;
+    case 1: {
+      const c = Math.cos(x[2]*Math.PI/180);
+      if (Math.abs(c) < 1e-12) die("cos θ = 0, so F cannot be found from this component.");
+      x[1] = x[0]/c; return;
+    }
+    case 2: {
+      need(x[1],"the force F");
+      if (Math.abs(x[0]/x[1]) > 1) die("The component is larger than F, which is impossible.");
+      x[2] = Math.acos(x[0]/x[1])*180/Math.PI; return;
+    }
+  }
+  die(BAD);
+}
+
+/* F_y = F sin θ */
+function sol_fy(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*Math.sin(x[2]*Math.PI/180); return;
+    case 1: {
+      const s = Math.sin(x[2]*Math.PI/180);
+      if (Math.abs(s) < 1e-12) die("sin θ = 0, so F cannot be found from this component.");
+      x[1] = x[0]/s; return;
+    }
+    case 2: {
+      need(x[1],"the force F");
+      if (Math.abs(x[0]/x[1]) > 1) die("The component is larger than F, which is impossible.");
+      x[2] = Math.asin(x[0]/x[1])*180/Math.PI; return;
+    }
+  }
+  die(BAD);
+}
+
+/* F = kx */
+function sol_hooke(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*x[2]; return;
+    case 1: need(x[2],"the extension x"); x[1] = x[0]/x[2]; return;
+    case 2: need(x[1],"the spring constant k"); x[2] = x[0]/x[1]; return;
+  }
+  die(BAD);
+}
+
+/* E = ½Fx */
+function sol_elastic_fx(x,t){
+  switch(t){
+    case 0: x[0] = 0.5*x[1]*x[2]; return;
+    case 1: need(x[2],"the extension x"); x[1] = 2*x[0]/x[2]; return;
+    case 2: need(x[1],"the force F"); x[2] = 2*x[0]/x[1]; return;
+  }
+  die(BAD);
+}
+
+/* E = ½kx² */
+function sol_elastic_kx(x,t){
+  switch(t){
+    case 0: x[0] = 0.5*x[1]*x[2]*x[2]; return;
+    case 1: need(x[2],"the extension x"); x[1] = 2*x[0]/(x[2]*x[2]); return;
+    case 2:
+      if (x[1] <= 0) die("The spring constant k must be positive.");
+      x[2] = Math.sqrt(2*x[0]/x[1]); return;
+  }
+  die(BAD);
+}
+
+/* P = F/A */
+function sol_press(x,t){
+  switch(t){
+    case 0: need(x[2],"the area A"); x[0] = x[1]/x[2]; return;
+    case 1: x[1] = x[0]*x[2]; return;
+    case 2: need(x[0],"the pressure P"); x[2] = x[1]/x[0]; return;
+  }
+  die(BAD);
+}
+
+/* P = hρg */
+function sol_liqpress(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*x[2]*x[3]; return;
+    case 1:
+      if (x[2] === 0 || x[3] === 0) die("ρ and g must both be non-zero to find the depth.");
+      x[1] = x[0]/(x[2]*x[3]); return;
+    case 2:
+      if (x[1] === 0 || x[3] === 0) die("h and g must both be non-zero to find the density.");
+      x[2] = x[0]/(x[1]*x[3]); return;
+    case 3:
+      if (x[1] === 0 || x[2] === 0) die("h and ρ must both be non-zero to find g.");
+      x[3] = x[0]/(x[1]*x[2]); return;
+  }
+  die(BAD);
+}
+
+/* F₁/A₁ = F₂/A₂ */
+function sol_pascal(x,t){
+  switch(t){
+    case 0:
+      need(x[1],"the area A₁"); need(x[3],"the area A₂");
+      x[0] = x[2]*x[1]/x[3]; return;
+    case 1:
+      need(x[3],"the area A₂"); need(x[2],"the force F₂");
+      x[1] = x[0]*x[3]/x[2]; return;
+    case 2: need(x[1],"the area A₁"); x[2] = x[0]*x[3]/x[1]; return;
+    case 3: need(x[0],"the force F₁"); x[3] = x[2]*x[1]/x[0]; return;
+  }
+  die(BAD);
+}
+
+/* F_b = ρVg */
+function sol_buoy(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*x[2]*x[3]; return;
+    case 1:
+      if (x[2] === 0 || x[3] === 0) die("V and g must both be non-zero to find the density.");
+      x[1] = x[0]/(x[2]*x[3]); return;
+    case 2:
+      if (x[1] === 0 || x[3] === 0) die("ρ and g must both be non-zero to find the volume.");
+      x[2] = x[0]/(x[1]*x[3]); return;
+    case 3:
+      if (x[1] === 0 || x[2] === 0) die("ρ and V must both be non-zero to find g.");
+      x[3] = x[0]/(x[1]*x[2]); return;
+  }
+  die(BAD);
+}
+
+/* Q = It */
+function sol_charge(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*x[2]; return;
+    case 1: need(x[2],"the time t"); x[1] = x[0]/x[2]; return;
+    case 2: need(x[1],"the current I"); x[2] = x[0]/x[1]; return;
+  }
+  die(BAD);
+}
+
+/* V = W/Q */
+function sol_pd(x,t){
+  switch(t){
+    case 0: need(x[2],"the charge Q"); x[0] = x[1]/x[2]; return;
+    case 1: x[1] = x[0]*x[2]; return;
+    case 2: need(x[0],"the potential difference V"); x[2] = x[1]/x[0]; return;
+  }
+  die(BAD);
+}
+
+/* V = IR */
+function sol_ohm(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*x[2]; return;
+    case 1: need(x[2],"the resistance R"); x[1] = x[0]/x[2]; return;
+    case 2: need(x[1],"the current I"); x[2] = x[0]/x[1]; return;
+  }
+  die(BAD);
+}
+
+/* R = R₁ + R₂ */
+function sol_series(x,t){
+  switch(t){
+    case 0: x[0] = x[1]+x[2]; return;
+    case 1: x[1] = x[0]-x[2]; return;
+    case 2: x[2] = x[0]-x[1]; return;
+  }
+  die(BAD);
+}
+
+/* 1/R = 1/R₁ + 1/R₂ */
+function sol_parallel(x,t){
+  switch(t){
+    case 0:
+      if (x[1]+x[2] === 0) die("R₁ + R₂ is zero, so the combined resistance cannot be found.");
+      x[0] = x[1]*x[2]/(x[1]+x[2]); return;
+    case 1:
+      if (x[2]-x[0] === 0) die("R equals R₂, so R₁ cannot be found from these values.");
+      x[1] = x[2]*x[0]/(x[2]-x[0]); return;
+    case 2:
+      if (x[1]-x[0] === 0) die("R equals R₁, so R₂ cannot be found from these values.");
+      x[2] = x[1]*x[0]/(x[1]-x[0]); return;
+  }
+  die(BAD);
+}
+
+/* ε = I(R + r) */
+function sol_emf(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*(x[2]+x[3]); return;
+    case 1:
+      if (x[2]+x[3] === 0) die("R + r is zero, so the current cannot be found.");
+      x[1] = x[0]/(x[2]+x[3]); return;
+    case 2: need(x[1],"the current I"); x[2] = x[0]/x[1]-x[3]; return;
+    case 3: need(x[1],"the current I"); x[3] = x[0]/x[1]-x[2]; return;
+  }
+  die(BAD);
+}
+
+/* E = VIt */
+function sol_energy(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*x[2]*x[3]; return;
+    case 1:
+      if (x[2] === 0 || x[3] === 0) die("I and t must both be non-zero to find V.");
+      x[1] = x[0]/(x[2]*x[3]); return;
+    case 2:
+      if (x[1] === 0 || x[3] === 0) die("V and t must both be non-zero to find I.");
+      x[2] = x[0]/(x[1]*x[3]); return;
+    case 3:
+      if (x[1] === 0 || x[2] === 0) die("V and I must both be non-zero to find t.");
+      x[3] = x[0]/(x[1]*x[2]); return;
+  }
+  die(BAD);
+}
+
+/* P = VI */
+function sol_power_vi(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*x[2]; return;
+    case 1: need(x[2],"the current I"); x[1] = x[0]/x[2]; return;
+    case 2: need(x[1],"the voltage V"); x[2] = x[0]/x[1]; return;
+  }
+  die(BAD);
+}
+
+/* P = I²R */
+function sol_power_ir(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*x[1]*x[2]; return;
+    case 1:
+      if (x[2] <= 0) die("The resistance R must be positive to find the current.");
+      x[1] = Math.sqrt(x[0]/x[2]); return;
+    case 2: need(x[1],"the current I"); x[2] = x[0]/(x[1]*x[1]); return;
+  }
+  die(BAD);
+}
+
+/* P = V²/R */
+function sol_power_vr(x,t){
+  switch(t){
+    case 0: need(x[2],"the resistance R"); x[0] = x[1]*x[1]/x[2]; return;
+    case 1:
+      if (x[2] <= 0) die("The resistance R must be positive to find the voltage.");
+      x[1] = Math.sqrt(x[0]*x[2]); return;
+    case 2: need(x[0],"the power P"); x[2] = x[1]*x[1]/x[0]; return;
+  }
+  die(BAD);
+}
+
+/* V₁/V₂ = N₁/N₂ */
+function sol_turns(x,t){
+  switch(t){
+    case 0: need(x[3],"the secondary turns N₂"); x[0] = x[1]*x[2]/x[3]; return;
+    case 1: need(x[2],"the primary turns N₁"); x[1] = x[0]*x[3]/x[2]; return;
+    case 2: need(x[1],"the secondary voltage V₂"); x[2] = x[0]*x[3]/x[1]; return;
+    case 3: need(x[0],"the primary voltage V₁"); x[3] = x[1]*x[2]/x[0]; return;
+  }
+  die(BAD);
+}
+
+/* V₁I₁ = V₂I₂ */
+function sol_ideal(x,t){
+  switch(t){
+    case 0: need(x[1],"the primary current I₁"); x[0] = x[2]*x[3]/x[1]; return;
+    case 1: need(x[0],"the primary voltage V₁"); x[1] = x[2]*x[3]/x[0]; return;
+    case 2: need(x[3],"the secondary current I₂"); x[2] = x[0]*x[1]/x[3]; return;
+    case 3: need(x[2],"the secondary voltage V₂"); x[3] = x[0]*x[1]/x[2]; return;
+  }
+  die(BAD);
+}
+
+/* η = (V₂I₂)/(V₁I₁) × 100% */
+function sol_eff(x,t){
+  switch(t){
+    case 0:
+      if (x[3] === 0 || x[4] === 0) die("V₁ and I₁ must both be non-zero to find the efficiency.");
+      x[0] = (x[1]*x[2])/(x[3]*x[4])*100; return;
+    case 1:
+      if (x[2] === 0 || x[3] === 0 || x[4] === 0) die("I₂, V₁ and I₁ must all be non-zero here.");
+      x[1] = (x[0]/100)*x[3]*x[4]/x[2]; return;
+    case 2:
+      if (x[1] === 0 || x[3] === 0 || x[4] === 0) die("V₂, V₁ and I₁ must all be non-zero here.");
+      x[2] = (x[0]/100)*x[3]*x[4]/x[1]; return;
+    case 3:
+      if (x[4] === 0 || x[1] === 0 || x[2] === 0) die("I₁, V₂ and I₂ must all be non-zero here.");
+      x[3] = x[1]*x[2]/((x[0]/100)*x[4]); return;
+    case 4:
+      if (x[3] === 0 || x[1] === 0 || x[2] === 0) die("V₁, V₂ and I₂ must all be non-zero here.");
+      x[4] = x[1]*x[2]/((x[0]/100)*x[3]); return;
+  }
+  die(BAD);
+}
+
+/* E = mc² */
+function sol_emc2(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*x[2]*x[2]; return;
+    case 1: need(x[2],"the speed of light c"); x[1] = x[0]/(x[2]*x[2]); return;
+    case 2:
+      need(x[1],"the mass m");
+      if (x[0]/x[1] < 0) die("Negative energy is not meaningful here.");
+      x[2] = Math.sqrt(x[0]/x[1]); return;
+  }
+  die(BAD);
+}
+
+/* N = N₀(½)ⁿ */
+function sol_decay(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*Math.pow(0.5, x[2]); return;
+    case 1: {
+      const half = Math.pow(0.5, x[2]);
+      if (half === 0) die("half-life power (n is too large) is zero, so this form cannot be used.");
+      x[1] = x[0]/half; return;
+    }
+    case 2:
+      if (x[0] <= 0 || x[1] <= 0) die("Both activities must be positive.");
+      x[2] = Math.log(x[0]/x[1])/Math.log(0.5); return;
+  }
+  die(BAD);
+}
+
+/* E = hf */
+function sol_photon(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*x[2]; return;
+    case 1: need(x[2],"the frequency f"); x[1] = x[0]/x[2]; return;
+    case 2: need(x[1],"Planck's constant h"); x[2] = x[0]/x[1]; return;
+  }
+  die(BAD);
+}
+
+/* E = hc/λ */
+function sol_photonlam(x,t){
+  switch(t){
+    case 0: need(x[3],"the wavelength λ"); x[0] = x[1]*x[2]/x[3]; return;
+    case 1:
+      if (x[2] === 0 || x[3] === 0) die("c and λ must both be non-zero here.");
+      x[1] = x[0]*x[3]/x[2]; return;
+    case 2:
+      if (x[1] === 0 || x[3] === 0) die("h and λ must both be non-zero here.");
+      x[2] = x[0]*x[3]/x[1]; return;
+    case 3: need(x[0],"the photon energy E"); x[3] = x[1]*x[2]/x[0]; return;
+  }
+  die(BAD);
+}
+
+/* W = hf₀ */
+function sol_workfn(x,t){
+  switch(t){
+    case 0: x[0] = x[1]*x[2]; return;
+    case 1: need(x[2],"the threshold frequency f₀"); x[1] = x[0]/x[2]; return;
+    case 2: need(x[1],"Planck's constant h"); x[2] = x[0]/x[1]; return;
+  }
+  die(BAD);
+}
+
+/* hf = W + ½mv²max */
+function sol_photo(x,t){
+  switch(t){
+    case 0: need(x[4],"Planck's constant h"); x[0] = (x[1] + 0.5*x[2]*x[3]*x[3])/x[4]; return;
+    case 1: need(x[4],"Planck's constant h"); x[1] = x[4]*x[0] - 0.5*x[2]*x[3]*x[3]; return;
+    case 2: {
+      need(x[4],"Planck's constant h");
+      const k = x[4]*x[0]-x[1];
+      if (x[3] === 0) die("v(max) is zero, so the mass cannot be found this way.");
+      x[2] = 2*k/(x[3]*x[3]); return;
+    }
+    case 3: {
+      need(x[4],"Planck's constant h");
+      const k = x[4]*x[0]-x[1];
+      if (k < 0) die("No photoelectrons are emitted: hf is below the work function.");
+      if (x[2] <= 0) die("The mass m must be positive.");
+      x[3] = Math.sqrt(2*k/x[2]); return;
+    }
+    case 4: need(x[0],"the frequency f"); x[4] = (x[1] + 0.5*x[2]*x[3]*x[3])/x[0]; return;
+  }
+  die(BAD);
+}
+
+/* ---------------- the working ---------------- */
+
+function varIndex(f, sym){
+  for (let i = 0; i < f.vars.length; i++)
+    if (f.vars[i].sym === sym) return i;
+  return -1;
+}
+
+function fillTemplate(tmpl, f, x){
+  return tmpl.replace(/\[([^\]]{1,12})\]/g, (whole, sym, off) => {
+    const i = varIndex(f, sym);
+    if (i < 0) return whole;
+    const next = tmpl.charAt(off + whole.length);
+    const pow = next === "²" || next === "³";
+    let s = numToText(x[i]);
+    if (x[i] < 0 || pow) s = "(" + s + ")";
+    return s;
+  });
+}
+
+function workingLines(f, target, x){
+  const tmpl = (f.wk || [])[target];
+  if (!tmpl) return [];
+  return tmpl.split("|").map(line => fillTemplate(line, f, x)).filter(s => s.length);
+}
+
+/* run a solver on a copy of the given numbers */
+function solveWith(f, target, given){
+  const x = new Array(f.vars.length).fill(0);
+  for (let i = 0; i < f.vars.length; i++)
+    x[i] = Number(given[i]) || 0;
+  try {
+    f.solve(x, target);
+  } catch(e){
+    return { ok:false, err: e.user || "This relationship cannot be solved with these values." };
+  }
+  if (!isFinite(x[target]))
+    return { ok:false, err:"The answer is not a finite number. Check the values you entered." };
+  return { ok:true, x, value: x[target], lines: workingLines(f, target, x) };
+}
+
+function formulasInRealm(r){ return FORMULAS.filter(f => f.r === r); }
+function formulasIn(r){ return FORMULAS.filter(f => f.r === r); }
+/* =========================================================================
+   data-formulas-a.js — the realms and the Form 4 relationships
+   ========================================================================= */
+
+const REALMS = [
+  { form:4, ch:1, title:"Measurement",
+    flavour:"The Gate of Certainty — every reading carries a doubt.", conceptual:true },
+  { form:4, ch:2, title:"Force and Motion I",
+    flavour:"The Halls of Motion — arrows, carts and falling stones." },
+  { form:4, ch:3, title:"Gravitation",
+    flavour:"The Orrery — moons held on invisible strings." },
+  { form:4, ch:4, title:"Heat",
+    flavour:"The Forge — heat stored, moved and spent." },
+  { form:4, ch:5, title:"Waves",
+    flavour:"The Shore of Echoes — ripples that carry news." },
+  { form:4, ch:6, title:"Light and Optics",
+    flavour:"The Prism Gallery — bent light and honest lenses." },
+  { form:5, ch:1, title:"Force and Motion II",
+    flavour:"The Springworks — balanced forces and stored energy." },
+  { form:5, ch:2, title:"Pressure",
+    flavour:"The Drowned Vault — pressure grows with depth." },
+  { form:5, ch:3, title:"Electricity",
+    flavour:"The Circuit Hall — charge, resistance and power." },
+  { form:5, ch:4, title:"Electromagnetism",
+    flavour:"The Coil Chamber — fields that push and pull." },
+  { form:5, ch:5, title:"Electronics",
+    flavour:"The Silent Foundry — conceptual only; no formula is prescribed.", conceptual:true },
+  { form:5, ch:6, title:"Nuclear Physics",
+    flavour:"The Decay Vault — half-life, and mass turned into light." },
+  { form:5, ch:7, title:"Quantum Physics",
+    flavour:"The Photon Shrine — light arriving in packets." }
+];
+
+const G_EARTH = 9.81, G_UNIV = 6.67e-11, C_LIGHT = 3.00e8, H_PLANCK = 6.63e-34;
+
+const FORMULAS = [
+
+/* ---------- Form 4 · Chapter 2 · Force and Motion I ---------- */
+{
+  r:1, n:"First equation of motion", e:"v = u + a·t",
+  m:"The velocity after a time t, when the acceleration has been steady the whole way.",
+  u:"Reach for it when three of v, u, a and t are known and the fourth is wanted.",
+  c:"Constant acceleration in a straight line. Take one direction as positive and keep it.",
+  w:"SPM writes v = u + at. A car braking has a negative a, not a smaller v.",
+  re:"u = v − at      a = (v − u)/t      t = (v − u)/a",
+  v:[["v","final velocity","m s⁻¹"],["u","initial velocity","m s⁻¹"],["a","acceleration","m s⁻²"],["t","time taken","s"]],
+  wk:["v = u + a·t|v = [u] + ([a])([t])",
+      "u = v − a·t|u = [v] − ([a])([t])",
+      "a = (v − u)/t|a = ([v] − [u])/([t])",
+      "t = (v − u)/a|t = ([v] − [u])/([a])"],
+  s:sol_vuat
+},
+{
+  r:1, n:"Second equation of motion", e:"s = u·t + ½·a·t²",
+  m:"The displacement travelled in time t under constant acceleration.",
+  u:"Use it when distance is wanted from u, a and t, or when a distance has been measured.",
+  c:"Constant acceleration, straight line, s measured from the starting point.",
+  w:"From rest (u = 0) it collapses to s = ½at². For a body thrown up, a = −g.",
+  re:"u = (s − ½at²)/t      a = 2(s − ut)/t²      t = (−u + √(u² + 2as))/a",
+  v:[["s","displacement","m"],["u","initial velocity","m s⁻¹"],["a","acceleration","m s⁻²"],["t","time taken","s"]],
+  wk:["s = u·t + ½·a·t²|s = ([u])([t]) + ½([a])[t]²",
+      "u = (s − ½at²)/t|u = ([s] − ½([a])[t]²)/([t])",
+      "a = 2(s − ut)/t²|a = 2([s] − ([u])([t]))/[t]²",
+      "t = (−u + √(u² + 2as))/a|t = (−[u] + √([u]² + 2([a])([s])))/([a])"],
+  s:sol_suat
+},
+{
+  r:1, n:"Third equation of motion", e:"v² = u² + 2·a·s",
+  m:"Velocity, acceleration and displacement linked without any time in the formula.",
+  u:"The fastest route when time is not given: braking distances, heights of fall.",
+  c:"Constant acceleration in a straight line.",
+  w:"Take the positive root for speed; the negative root only points the other way.",
+  re:"u = √(v² − 2as)      a = (v² − u²)/(2s)      s = (v² − u²)/(2a)",
+  v:[["v","final velocity","m s⁻¹"],["u","initial velocity","m s⁻¹"],["a","acceleration","m s⁻²"],["s","displacement","m"]],
+  wk:["v = √(u² + 2as)|v = √([u]² + 2([a])([s]))",
+      "u = √(v² − 2as)|u = √([v]² − 2([a])([s]))",
+      "a = (v² − u²)/(2s)|a = ([v]² − [u]²)/(2([s]))",
+      "s = (v² − u²)/(2a)|s = ([v]² − [u]²)/(2([a]))"],
+  s:sol_v2u2as
+},
+{
+  r:1, n:"Acceleration", e:"a = (v − u)/t",
+  m:"The rate at which velocity changes — the first equation solved for a.",
+  u:"Use with a stopwatch and two speed readings to measure acceleration in the lab.",
+  c:"Constant acceleration over the measured interval.",
+  w:"A negative answer means the body is slowing down in your chosen positive direction.",
+  re:"v = u + at      t = (v − u)/a",
+  v:[["a","acceleration","m s⁻²"],["v","final velocity","m s⁻¹"],["u","initial velocity","m s⁻¹"],["t","time taken","s"]],
+  wk:["a = (v − u)/t|a = ([v] − [u])/([t])",
+      "v = u + a·t|v = [u] + ([a])([t])",
+      "u = v − a·t|u = [v] − ([a])([t])",
+      "t = (v − u)/a|t = ([v] − [u])/([a])"],
+  s:sol_accel
+},
+{
+  r:1, n:"Momentum", e:"p = m·v",
+  m:"How much motion a body carries — mass multiplied by velocity.",
+  u:"Use in collisions and explosions, where total momentum before equals total after.",
+  c:"Mass constant. In one dimension, give velocity a sign for direction.",
+  w:"p is a vector. A ball bouncing back has a negative momentum afterwards.",
+  re:"m = p/v      v = p/m",
+  v:[["p","momentum","kg m s⁻¹"],["m","mass","kg"],["v","velocity","m s⁻¹"]],
+  wk:["p = m·v|p = ([m])([v])","m = p/v|m = [p]/([v])","v = p/m|v = [p]/([m])"],
+  s:sol_momentum
+},
+{
+  r:1, n:"Newton's second law", e:"F = m·a",
+  m:"The resultant force on a body equals its mass times its acceleration.",
+  u:"Use when the net force and the mass are known, or to find the force needed.",
+  c:"Constant mass; F is the resultant force; SI units throughout.",
+  w:"SPM also writes F = (mv − mu)/t when the momentum form is more natural.",
+  re:"m = F/a      a = F/m",
+  v:[["F","resultant force","N"],["m","mass","kg"],["a","acceleration","m s⁻²"]],
+  wk:["F = m·a|F = ([m])([a])","m = F/a|m = [F]/([a])","a = F/m|a = [F]/([m])"],
+  s:sol_fma
+},
+{
+  r:1, n:"Impulse", e:"J = F·t",
+  m:"The effect of a force acting for a length of time.",
+  u:"Use to find the impulse given to a body, or the force if the contact time is known.",
+  c:"F constant during the contact; otherwise use the average force.",
+  w:"Impulse is also the change of momentum: J = mv − mu. Same change over a longer time means a smaller force — that is what a crumple zone does.",
+  re:"F = J/t      t = J/F      J = mv − mu",
+  v:[["J","impulse","N s"],["F","force","N"],["t","contact time","s"]],
+  wk:["J = F·t|J = ([F])([t])","F = J/t|F = [J]/([t])","t = J/F|t = [J]/([F])"],
+  s:sol_impulse
+},
+{
+  r:1, n:"Impulsive force", e:"F = (m·v − m·u)/t",
+  m:"The average force that changes a body's momentum in a given contact time.",
+  u:"Use for impacts: a bat hitting a ball, an egg landing on a cushion, an airbag.",
+  c:"Average force over the contact time; mass constant.",
+  w:"This is F = ma written in momentum form. The sign matters: u and v are opposite after a rebound.",
+  re:"t = m(v − u)/F      m = Ft/(v − u)",
+  v:[["F","average force","N"],["m","mass","kg"],["v","final velocity","m s⁻¹"],["u","initial velocity","m s⁻¹"],["t","contact time","s"]],
+  wk:["F = m(v − u)/t|F = [m]([v] − [u])/([t])",
+      "m = F·t/(v − u)|m = ([F])([t])/([v] − [u])",
+      "v = u + F·t/m|v = [u] + ([F])([t])/([m])",
+      "u = v − F·t/m|u = [v] − ([F])([t])/([m])",
+      "t = m(v − u)/F|t = [m]([v] − [u])/([F])"],
+  s:sol_impforce
+},
+{
+  r:1, n:"Weight", e:"W = m·g",
+  m:"The gravitational force pulling on a mass.",
+  u:"Use to turn a mass into a force before applying F = ma to a hanging or falling body.",
+  c:"Near a planet's surface; g is the local field strength.",
+  w:"g = 9.81 N kg⁻¹ on Earth, but SPM questions often say 'use g = 10'. Use the value the question gives.",
+  re:"m = W/g      g = W/m",
+  v:[["W","weight","N"],["m","mass","kg"],["g","gravitational field strength","N kg⁻¹",G_EARTH]],
+  wk:["W = m·g|W = ([m])([g])","m = W/g|m = [W]/([g])","g = W/m|g = [W]/([m])"],
+  s:sol_weight
+},
+
+/* ---------- Form 4 · Chapter 3 · Gravitation ---------- */
+{
+  r:2, n:"Newton's law of universal gravitation", e:"F = G·m₁·m₂/r²",
+  m:"The attractive force between two masses separated by a distance r.",
+  u:"Use for the pull between two bodies when r is measured centre to centre.",
+  c:"Point masses, or uniform spheres with r between their centres.",
+  w:"G = 6.67 × 10⁻¹¹ N m² kg⁻². Double r and the force falls to a quarter.",
+  re:"r = √(G·m₁·m₂/F)      m₁ = F·r²/(G·m₂)",
+  v:[["F","gravitational force","N"],["m₁","mass of body 1","kg"],["m₂","mass of body 2","kg"],
+     ["r","separation (centre to centre)","m"],["G","gravitational constant","N m² kg⁻²",G_UNIV]],
+  wk:["F = G·m₁·m₂/r²|F = ([G])([m₁])([m₂])/[r]²",
+      "m₁ = F·r²/(G·m₂)|m₁ = ([F])[r]²/(([G])([m₂]))",
+      "m₂ = F·r²/(G·m₁)|m₂ = ([F])[r]²/(([G])([m₁]))",
+      "r = √(G·m₁·m₂/F)|r = √(([G])([m₁])([m₂])/[F])",
+      "G = F·r²/(m₁·m₂)|G = ([F])[r]²/(([m₁])([m₂]))"],
+  s:sol_grav
+},
+{
+  r:2, n:"Gravitational field strength", e:"g = G·M/r²",
+  m:"The gravitational force per unit mass at a point — also the local acceleration of free fall.",
+  u:"Use to find g at a planet's surface, or at a height h above it using r = R + h.",
+  c:"Outside or at the surface of a spherically symmetric body: r ≥ R.",
+  w:"At the surface r is the planet's radius, not the height above it.",
+  re:"M = g·r²/G      r = √(G·M/g)",
+  v:[["g","field strength","N kg⁻¹"],["G","gravitational constant","N m² kg⁻²",G_UNIV],
+     ["M","mass of the planet","kg"],["r","distance from the centre","m"]],
+  wk:["g = G·M/r²|g = ([G])([M])/[r]²",
+      "G = g·r²/M|G = ([g])[r]²/([M])",
+      "M = g·r²/G|M = ([g])[r]²/([G])",
+      "r = √(G·M/g)|r = √(([G])([M])/[g])"],
+  s:sol_gfield
+},
+{
+  r:2, n:"Kepler's third law", e:"T²/r³ = constant,  T² ∝ r³",
+  m:"The square of the orbital period grows with the cube of the orbital radius.",
+  u:"Use to compare two orbits around the same central body, or to find the constant.",
+  c:"Same central mass; r is the orbital radius (semi-major axis for an ellipse).",
+  w:"The constant equals 4π²/(GM). For two orbits: T₂²/T₁² = r₂³/r₁³.",
+  re:"T₂²/T₁² = r₂³/r₁³      k = T²/r³",
+  v:[["T","orbital period","s"],["r","orbital radius","m"],["k","the constant T²/r³","s² m⁻³"]],
+  wk:["T = √(k·r³)|T = √(([k])([r]³))",
+      "r = ∛(T²/k)|r = ∛([T]²/[k])",
+      "k = T²/r³|k = [T]²/([r]³)"],
+  s:sol_kepler
+},
+{
+  r:2, n:"Orbital velocity", e:"v = √(G·M/r)",
+  m:"The speed a satellite needs to stay in a circular orbit of radius r.",
+  u:"Use for satellites and moons: the ISS, a geostationary orbit, a planet around a star.",
+  c:"Circular orbit; the satellite's mass is negligible beside M; r from the centre.",
+  w:"Escape velocity and gravitational potential energy are not required at SPM level.",
+  re:"M = v²·r/G      r = G·M/v²",
+  v:[["v","orbital speed","m s⁻¹"],["G","gravitational constant","N m² kg⁻²",G_UNIV],
+     ["M","mass of the central body","kg"],["r","orbital radius","m"]],
+  wk:["v = √(G·M/r)|v = √(([G])([M])/[r])",
+      "G = v²·r/M|G = [v]²([r])/([M])",
+      "M = v²·r/G|M = [v]²([r])/([G])",
+      "r = G·M/v²|r = ([G])([M])/[v]²"],
+  s:sol_orbit
+},
+
+/* ---------- Form 4 · Chapter 4 · Heat ---------- */
+{
+  r:3, n:"Specific heat capacity", e:"Q = m·c·θ",
+  m:"The heat needed to change the temperature of a mass, with no change of state.",
+  u:"Use for heating or cooling one substance: a kettle, a block of metal, water in a calorimeter.",
+  c:"No melting or boiling; c is treated as constant over the temperature range.",
+  w:"θ is the change in temperature, θ = θ₂ − θ₁, not the final reading.",
+  re:"c = Q/(mθ)      m = Q/(cθ)      θ = Q/(mc)",
+  v:[["Q","heat energy","J"],["m","mass","kg"],["c","specific heat capacity","J kg⁻¹ K⁻¹"],["θ","temperature change","K or °C"]],
+  wk:["Q = m·c·θ|Q = ([m])([c])([θ])",
+      "m = Q/(c·θ)|m = [Q]/(([c])([θ]))",
+      "c = Q/(m·θ)|c = [Q]/(([m])([θ]))",
+      "θ = Q/(m·c)|θ = [Q]/(([m])([c]))"],
+  s:sol_heatmc
+},
+{
+  r:3, n:"Specific latent heat", e:"Q = m·L",
+  m:"The heat needed to change the state of a mass while the temperature stays constant.",
+  u:"Use for melting, freezing, boiling and condensing.",
+  c:"Temperature constant during the change of state.",
+  w:"Use L of fusion for solid ↔ liquid, L of vaporisation for liquid ↔ gas.",
+  re:"m = Q/L      L = Q/m",
+  v:[["Q","heat energy","J"],["m","mass","kg"],["L","specific latent heat","J kg⁻¹"]],
+  wk:["Q = m·L|Q = ([m])([L])","m = Q/L|m = [Q]/([L])","L = Q/m|L = [Q]/([m])"],
+  s:sol_latent
+},
+{
+  r:3, n:"General gas law", e:"p₁V₁/T₁ = p₂V₂/T₂",
+  m:"Pressure, volume and temperature of a fixed mass of gas, before and after a change.",
+  u:"Use when all three quantities change at once — a sealed syringe left in the sun.",
+  c:"Fixed mass of gas; temperatures in kelvin.",
+  w:"Convert first: T = θ + 273. Using °C here is the most common SPM mistake.",
+  re:"p₂ = p₁V₁T₂/(T₁V₂)      V₂ = p₁V₁T₂/(T₁p₂)      T₂ = p₂V₂T₁/(p₁V₁)",
+  v:[["p₁","initial pressure","Pa"],["V₁","initial volume","m³"],["T₁","initial temperature","K"],
+     ["p₂","final pressure","Pa"],["V₂","final volume","m³"],["T₂","final temperature","K"]],
+  wk:["p₁ = p₂V₂T₁/(T₂V₁)|p₁ = ([p₂])([V₂])([T₁])/(([T₂])([V₁]))",
+      "V₁ = p₂V₂T₁/(T₂p₁)|V₁ = ([p₂])([V₂])([T₁])/(([T₂])([p₁]))",
+      "T₁ = p₁V₁T₂/(p₂V₂)|T₁ = ([p₁])([V₁])([T₂])/(([p₂])([V₂]))",
+      "p₂ = p₁V₁T₂/(T₁V₂)|p₂ = ([p₁])([V₁])([T₂])/(([T₁])([V₂]))",
+      "V₂ = p₁V₁T₂/(T₁p₂)|V₂ = ([p₁])([V₁])([T₂])/(([T₁])([p₂]))",
+      "T₂ = p₂V₂T₁/(p₁V₁)|T₂ = ([p₂])([V₂])([T₁])/(([p₁])([V₁]))"],
+  s:sol_gasgen
+},
+{
+  r:3, n:"Boyle's law", e:"p₁V₁ = p₂V₂",
+  m:"At constant temperature, pressure and volume trade off against each other.",
+  u:"Use when a gas is compressed or expanded slowly enough that T does not change.",
+  c:"Fixed mass; constant temperature.",
+  w:"Doubling the pressure halves the volume.",
+  re:"p₂ = p₁V₁/V₂      V₂ = p₁V₁/p₂",
+  v:[["p₁","initial pressure","Pa"],["V₁","initial volume","m³"],["p₂","final pressure","Pa"],["V₂","final volume","m³"]],
+  wk:["p₁ = p₂V₂/V₁|p₁ = ([p₂])([V₂])/([V₁])",
+      "V₁ = p₂V₂/p₁|V₁ = ([p₂])([V₂])/([p₁])",
+      "p₂ = p₁V₁/V₂|p₂ = ([p₁])([V₁])/([V₂])",
+      "V₂ = p₁V₁/p₂|V₂ = ([p₁])([V₁])/([p₂])"],
+  s:sol_boyle
+},
+{
+  r:3, n:"Charles's law", e:"V₁/T₁ = V₂/T₂",
+  m:"At constant pressure, volume is proportional to absolute temperature.",
+  u:"Use for a gas in a cylinder with a freely moving piston.",
+  c:"Fixed mass; constant pressure; temperatures in kelvin.",
+  w:"Volume against temperature in °C gives a straight line that hits −273 °C.",
+  re:"V₂ = V₁T₂/T₁      T₂ = V₂T₁/V₁",
+  v:[["V₁","initial volume","m³"],["T₁","initial temperature","K"],["V₂","final volume","m³"],["T₂","final temperature","K"]],
+  wk:["V₁ = V₂T₁/T₂|V₁ = ([V₂])([T₁])/([T₂])",
+      "T₁ = V₁T₂/V₂|T₁ = ([V₁])([T₂])/([V₂])",
+      "V₂ = V₁T₂/T₁|V₂ = ([V₁])([T₂])/([T₁])",
+      "T₂ = V₂T₁/V₁|T₂ = ([V₂])([T₁])/([V₁])"],
+  s:sol_charles
+},
+{
+  r:3, n:"Pressure law", e:"p₁/T₁ = p₂/T₂",
+  m:"At constant volume, pressure is proportional to absolute temperature.",
+  u:"Use for a sealed rigid container warmed or cooled: a gas cylinder, a tyre left in the sun.",
+  c:"Fixed mass; constant volume; temperatures in kelvin.",
+  w:"A sealed tin does not 'use up' pressure when cold — the absolute temperature falls.",
+  re:"p₂ = p₁T₂/T₁      T₂ = p₂T₁/p₁",
+  v:[["p₁","initial pressure","Pa"],["T₁","initial temperature","K"],["p₂","final pressure","Pa"],["T₂","final temperature","K"]],
+  wk:["p₁ = p₂T₁/T₂|p₁ = ([p₂])([T₁])/([T₂])",
+      "T₁ = p₁T₂/p₂|T₁ = ([p₁])([T₂])/([p₂])",
+      "p₂ = p₁T₂/T₁|p₂ = ([p₁])([T₂])/([T₁])",
+      "T₂ = p₂T₁/p₁|T₂ = ([p₂])([T₁])/([p₁])"],
+  s:sol_plaw
+},
+
+/* ---------- Form 4 · Chapter 5 · Waves ---------- */
+{
+  r:4, n:"Wave speed", e:"v = f·λ",
+  m:"How fast a wave crest travels: one wavelength each period.",
+  u:"Use for any wave — sound, water, light — when two of v, f and λ are known.",
+  c:"A single frequency; the medium does not change along the path.",
+  w:"When a wave enters a new medium, f stays the same and v and λ change together.",
+  re:"f = v/λ      λ = v/f",
+  v:[["v","wave speed","m s⁻¹"],["f","frequency","Hz"],["λ","wavelength","m"]],
+  wk:["v = f·λ|v = ([f])([λ])","f = v/λ|f = [v]/([λ])","λ = v/f|λ = [v]/([f])"],
+  s:sol_wave
+},
+{
+  r:4, n:"Period and frequency", e:"T = 1/f",
+  m:"The time for one complete oscillation, and how many fit into a second.",
+  u:"Use to convert between a stopwatch period and a frequency, and back.",
+  c:"Steady, repeating oscillation.",
+  w:"f in hertz, T in seconds. 50 Hz mains means T = 0.02 s.",
+  re:"f = 1/T",
+  v:[["T","period","s"],["f","frequency","Hz"]],
+  wk:["T = 1/f|T = 1/([f])","f = 1/T|f = 1/([T])"],
+  s:sol_period
+},
+{
+  r:4, n:"Interference of waves", e:"λ = a·x/D",
+  m:"Links the wavelength of two coherent sources to the fringe pattern they make.",
+  u:"Use for Young's double-slit style questions and ripple-tank measurements.",
+  c:"Two coherent sources a apart; D much larger than a; x between neighbouring antinodes (or neighbouring nodes).",
+  w:"a is the source separation, x the fringe spacing, D the source-to-screen distance. Do not swap a and x.",
+  re:"a = λD/x      x = λD/a      D = ax/λ",
+  v:[["λ","wavelength","m"],["a","separation of the sources","m"],["x","fringe separation","m"],["D","source-to-screen distance","m"]],
+  wk:["λ = a·x/D|λ = ([a])([x])/([D])",
+      "a = λ·D/x|a = ([λ])([D])/([x])",
+      "x = λ·D/a|x = ([λ])([D])/([a])",
+      "D = a·x/λ|D = ([a])([x])/([λ])"],
+  s:sol_interf
+},
+
+/* ---------- Form 4 · Chapter 6 · Light and Optics ---------- */
+{
+  r:5, n:"Refractive index (Snell's law)", e:"n = sin i / sin r",
+  m:"How strongly a medium bends light passing into it from air.",
+  u:"Use with angles measured from the normal, in ray-diagram and prism questions.",
+  c:"Light travelling from air (or vacuum) into the medium; angles from the normal.",
+  w:"i is always in the less dense medium here. Angles in degrees; the sine does the work.",
+  re:"i = sin⁻¹(n sin r)      r = sin⁻¹(sin i / n)",
+  v:[["n","refractive index",""],["i","angle of incidence","°"],["r","angle of refraction","°"]],
+  wk:["n = sin i / sin r|n = sin([i]°)/sin([r]°)",
+      "i = sin⁻¹(n·sin r)|i = sin⁻¹(([n])·sin([r]°))",
+      "r = sin⁻¹(sin i / n)|r = sin⁻¹(sin([i]°)/([n]))"],
+  s:sol_snell
+},
+{
+  r:5, n:"Refractive index by depth", e:"n = real depth / apparent depth",
+  m:"The refractive index found from how much shallower a pool looks.",
+  u:"Use in the classic 'coin in a beaker' and swimming-pool depth questions.",
+  c:"Looking straight down, near-normal viewing.",
+  w:"Apparent depth is what the eye judges, so it is always the smaller number.",
+  re:"real depth = n × apparent depth      apparent depth = real depth / n",
+  v:[["n","refractive index",""],["D","real depth","m"],["d","apparent depth","m"]],
+  wk:["n = real depth / apparent depth|n = [D]/[d]",
+      "D = n·d|D = ([n])([d])",
+      "d = D/n|d = [D]/([n])"],
+  s:sol_depth
+},
+{
+  r:5, n:"Critical angle", e:"n = 1 / sin c",
+  m:"The largest angle inside a medium for which light can still escape.",
+  u:"Use for total internal reflection: optical fibres, prisms, diamond sparkle.",
+  c:"Light travelling from the denser medium towards the less dense one.",
+  w:"Total internal reflection happens only when the angle in the denser medium exceeds c.",
+  re:"c = sin⁻¹(1/n)",
+  v:[["n","refractive index",""],["c","critical angle","°"]],
+  wk:["n = 1/sin c|n = 1/sin([c]°)","c = sin⁻¹(1/n)|c = sin⁻¹(1/[n])"],
+  s:sol_crit
+},
+{
+  r:5, n:"Thin lens formula", e:"1/f = 1/u + 1/v",
+  m:"Object distance, image distance and focal length of a thin lens.",
+  u:"Use for ray-diagram questions and any lens or mirror calculation.",
+  c:"Thin lens; distances measured from the lens; use the sign convention your textbook states.",
+  w:"SPM usually takes real object and real image distances as positive. A virtual image gives a negative v.",
+  re:"f = uv/(u + v)      u = fv/(v − f)      v = fu/(u − f)",
+  v:[["f","focal length","m"],["u","object distance","m"],["v","image distance","m"]],
+  wk:["1/f = 1/u + 1/v  →  f = uv/(u + v)|f = ([u])([v])/([u] + [v])",
+      "u = f·v/(v − f)|u = ([f])([v])/([v] − [f])",
+      "v = f·u/(u − f)|v = ([f])([u])/([u] − [f])"],
+  s:sol_lens
+},
+{
+  r:5, n:"Linear magnification (distances)", e:"m = v/u",
+  m:"How many times larger the image is than the object, from the two distances.",
+  u:"Use to check a ray diagram, or when both object and image distances are known.",
+  c:"v and u measured from the lens with the same sign convention.",
+  w:"m greater than 1 means enlarged, less than 1 means diminished. A negative m means inverted.",
+  re:"v = m·u      u = v/m",
+  v:[["m","magnification",""],["v","image distance","m"],["u","object distance","m"]],
+  wk:["m = v/u|m = [v]/([u])","v = m·u|v = ([m])([u])","u = v/m|u = [v]/([m])"],
+  s:sol_mag_vu
+},
+{
+  r:5, n:"Linear magnification (heights)", e:"m = hᵢ/hₒ",
+  m:"The same magnification, found from the heights instead of the distances.",
+  u:"Use when the object and image heights are given or measured on a scale diagram.",
+  c:"Both heights in the same unit; the image height carries the sign of the image.",
+  w:"This gives the same m as the distance form, m = v/u = hᵢ/hₒ.",
+  re:"hᵢ = m·hₒ      hₒ = hᵢ/m",
+  v:[["m","magnification",""],["hᵢ","image height","m"],["hₒ","object height","m"]],
+  wk:["m = hᵢ/hₒ|m = [hᵢ]/([hₒ])","hᵢ = m·hₒ|hᵢ = ([m])([hₒ])","hₒ = hᵢ/m|hₒ = [hᵢ]/([m])"],
+  s:sol_mag_h
+}
+
+];
+/* =========================================================================
+   data-formulas-b.js — the Form 5 relationships
+   ========================================================================= */
+
+FORMULAS.push(
+
+/* ---------- Form 5 · Chapter 1 · Force and Motion II ---------- */
+{
+  r:6, n:"Horizontal component of a force", e:"Fₓ = F·cos θ",
+  m:"The part of a force that acts along the horizontal.",
+  u:"Use when resolving a slanted force into horizontal and vertical parts.",
+  c:"θ measured from the horizontal, between F and the x-axis.",
+  w:"If your θ is measured from the vertical instead, sine and cosine swap. Check where θ sits on the diagram.",
+  re:"F = Fₓ/cos θ      θ = cos⁻¹(Fₓ/F)",
+  v:[["Fₓ","horizontal component","N"],["F","the force","N"],["θ","angle from the horizontal","°"]],
+  wk:["Fₓ = F·cos θ|Fₓ = ([F])·cos([θ]°)",
+      "F = Fₓ/cos θ|F = [Fₓ]/cos([θ]°)",
+      "θ = cos⁻¹(Fₓ/F)|θ = cos⁻¹([Fₓ]/[F])"],
+  s:sol_fx
+},
+{
+  r:6, n:"Vertical component of a force", e:"F_y = F·sin θ",
+  m:"The part of a force that acts vertically.",
+  u:"Use together with the horizontal component to resolve any slanted force.",
+  c:"θ measured from the horizontal, between F and the x-axis.",
+  w:"The two components rebuild the original: F = √(Fₓ² + F_y²).",
+  re:"F = F_y/sin θ      θ = sin⁻¹(F_y/F)",
+  v:[["F_y","vertical component","N"],["F","the force","N"],["θ","angle from the horizontal","°"]],
+  wk:["F_y = F·sin θ|F_y = ([F])·sin([θ]°)",
+      "F = F_y/sin θ|F = [F_y]/sin([θ]°)",
+      "θ = sin⁻¹(F_y/F)|θ = sin⁻¹([F_y]/[F])"],
+  s:sol_fy
+},
+{
+  r:6, n:"Hooke's law", e:"F = k·x",
+  m:"The force a spring exerts is proportional to how far it is stretched or compressed.",
+  u:"Use for springs, rubber bands and elastic cords within their elastic limit.",
+  c:"Within the elastic limit; x is the extension from natural length, not the total length.",
+  w:"If the question gives total length l, then x = l − l₀. These are the marks most often lost.",
+  re:"k = F/x      x = F/k",
+  v:[["F","force","N"],["k","spring constant","N m⁻¹"],["x","extension","m"]],
+  wk:["F = k·x|F = ([k])([x])","k = F/x|k = [F]/([x])","x = F/k|x = [F]/([k])"],
+  s:sol_hooke
+},
+{
+  r:6, n:"Elastic potential energy (force form)", e:"E = ½·F·x",
+  m:"The energy stored in a spring, from the force and the extension.",
+  u:"Use when the force on the spring and its extension are both known.",
+  c:"Within the elastic limit; F is the force at extension x.",
+  w:"The area under the force–extension graph is ½Fx.",
+  re:"F = 2E/x      x = 2E/F",
+  v:[["E","elastic potential energy","J"],["F","force at that extension","N"],["x","extension","m"]],
+  wk:["E = ½·F·x|E = ½([F])([x])","F = 2E/x|F = 2([E])/([x])","x = 2E/F|x = 2([E])/([F])"],
+  s:sol_elastic_fx
+},
+{
+  r:6, n:"Elastic potential energy (spring form)", e:"E = ½·k·x²",
+  m:"The same stored energy, from the spring constant and the extension.",
+  u:"Use when k is known — the usual form, because k is measured in the experiment.",
+  c:"Within the elastic limit; x is the extension from natural length.",
+  w:"Double the extension and the stored energy becomes four times larger, because it depends on x².",
+  re:"k = 2E/x²      x = √(2E/k)",
+  v:[["E","elastic potential energy","J"],["k","spring constant","N m⁻¹"],["x","extension","m"]],
+  wk:["E = ½·k·x²|E = ½([k])[x]²",
+      "k = 2E/x²|k = 2([E])/[x]²",
+      "x = √(2E/k)|x = √(2([E])/([k]))"],
+  s:sol_elastic_kx
+},
+
+/* ---------- Form 5 · Chapter 2 · Pressure ---------- */
+{
+  r:7, n:"Pressure", e:"P = F/A",
+  m:"Force spread over an area — how concentrated a push is.",
+  u:"Use for any normal force on a surface: a block on a table, a nail point, a shoe.",
+  c:"F acts perpendicular to the area A.",
+  w:"Smaller area, same force, much larger pressure — that is why a knife is sharp.",
+  re:"F = P·A      A = F/P",
+  v:[["P","pressure","Pa"],["F","normal force","N"],["A","area","m²"]],
+  wk:["P = F/A|P = [F]/([A])","F = P·A|F = ([P])([A])","A = F/P|A = [F]/([P])"],
+  s:sol_press
+},
+{
+  r:7, n:"Pressure in a liquid column", e:"P = h·ρ·g",
+  m:"The pressure a column of liquid exerts at depth h.",
+  u:"Use for depth questions: dams, diving, barometers, water tanks.",
+  c:"Still liquid of uniform density; h measured from the surface down to the point.",
+  w:"Only depth matters, not the width or shape of the container. Total pressure adds atmospheric pressure if asked.",
+  re:"h = P/(ρg)      ρ = P/(hg)      g = P/(hρ)",
+  v:[["P","pressure","Pa"],["h","depth","m"],["ρ","density of the liquid","kg m⁻³"],["g","gravitational field strength","N kg⁻¹",G_EARTH]],
+  wk:["P = h·ρ·g|P = ([h])([ρ])([g])",
+      "h = P/(ρg)|h = [P]/(([ρ])([g]))",
+      "ρ = P/(hg)|ρ = [P]/(([h])([g]))",
+      "g = P/(hρ)|g = [P]/(([h])([ρ]))"],
+  s:sol_liqpress
+},
+{
+  r:7, n:"Pascal's principle", e:"F₁/A₁ = F₂/A₂",
+  m:"Pressure applied to an enclosed liquid is transmitted unchanged throughout it.",
+  u:"Use for hydraulic systems: car brakes, jacks, excavators.",
+  c:"Enclosed, incompressible liquid; same level, or the difference is negligible.",
+  w:"A small force on a small piston lifts a large load on a large piston, but the small piston must travel further.",
+  re:"F₂ = F₁A₂/A₁      A₂ = F₂A₁/F₁",
+  v:[["F₁","force on piston 1","N"],["A₁","area of piston 1","m²"],["F₂","force on piston 2","N"],["A₂","area of piston 2","m²"]],
+  wk:["F₁/A₁ = F₂/A₂  →  F₁ = F₂A₁/A₂|F₁ = ([F₂])([A₁])/([A₂])",
+      "A₁ = F₁A₂/F₂|A₁ = ([F₁])([A₂])/([F₂])",
+      "F₂ = F₁A₂/A₁|F₂ = ([F₁])([A₂])/([A₁])",
+      "A₂ = F₂A₁/F₁|A₂ = ([F₂])([A₁])/([F₁])"],
+  s:sol_pascal
+},
+{
+  r:7, n:"Buoyant force (Archimedes' principle)", e:"F_b = ρ·V·g",
+  m:"The upward force on a body immersed in a fluid equals the weight of fluid displaced.",
+  u:"Use for floating and sinking, ships, submarines, hot-air balloons.",
+  c:"Body fully or partly immersed; ρ is the density of the fluid, V the displaced volume.",
+  w:"Floating means the buoyant force equals the weight, not that the density is zero.",
+  re:"ρ = F_b/(Vg)      V = F_b/(ρg)",
+  v:[["F_b","buoyant force","N"],["ρ","density of the fluid","kg m⁻³"],["V","volume displaced","m³"],["g","gravitational field strength","N kg⁻¹",G_EARTH]],
+  wk:["F_b = ρ·V·g|F_b = ([ρ])([V])([g])",
+      "ρ = F_b/(Vg)|ρ = [F_b]/(([V])([g]))",
+      "V = F_b/(ρg)|V = [F_b]/(([ρ])([g]))",
+      "g = F_b/(ρV)|g = [F_b]/(([ρ])([V]))"],
+  s:sol_buoy
+},
+
+/* ---------- Form 5 · Chapter 3 · Electricity ---------- */
+{
+  r:8, n:"Electric charge", e:"Q = I·t",
+  m:"The charge that flows when a current runs for a time.",
+  u:"Use whenever charge, current or time appear together, including electrolysis questions.",
+  c:"Steady current.",
+  w:"1 A = 1 C s⁻¹. One electron carries 1.6 × 10⁻¹⁹ C, so charge divided by that gives a number of electrons.",
+  re:"I = Q/t      t = Q/I",
+  v:[["Q","charge","C"],["I","current","A"],["t","time","s"]],
+  wk:["Q = I·t|Q = ([I])([t])","I = Q/t|I = [Q]/([t])","t = Q/I|t = [Q]/([I])"],
+  s:sol_charge
+},
+{
+  r:8, n:"Potential difference", e:"V = W/Q",
+  m:"The energy transferred per unit charge between two points.",
+  u:"Use when energy and charge are given instead of current and resistance.",
+  c:"Steady flow; W is the energy transferred by the charge Q.",
+  w:"1 V = 1 J C⁻¹. This is the definition of the volt; V = IR is a consequence for a resistor.",
+  re:"W = V·Q      Q = W/V",
+  v:[["V","potential difference","V"],["W","energy transferred","J"],["Q","charge","C"]],
+  wk:["V = W/Q|V = [W]/([Q])","W = V·Q|W = ([V])([Q])","Q = W/V|Q = [W]/([V])"],
+  s:sol_pd
+},
+{
+  r:8, n:"Ohm's law", e:"V = I·R",
+  m:"For a conductor at constant temperature, voltage and current are proportional.",
+  u:"Use for resistors, filament lamps at a fixed temperature, and whole circuits.",
+  c:"Ohmic conductor at constant temperature.",
+  w:"A filament lamp is not ohmic: its resistance rises as it heats, so its graph curves.",
+  re:"I = V/R      R = V/I",
+  v:[["V","potential difference","V"],["I","current","A"],["R","resistance","Ω"]],
+  wk:["V = I·R|V = ([I])([R])","I = V/R|I = [V]/([R])","R = V/I|R = [V]/([I])"],
+  s:sol_ohm
+},
+{
+  r:8, n:"Resistors in series", e:"R = R₁ + R₂ + …",
+  m:"Resistances in a single line add up.",
+  u:"Use in series circuits, where the same current passes through every component.",
+  c:"Components connected end to end, no branches.",
+  w:"For more than two resistors keep adding: R = R₁ + R₂ + R₃.",
+  re:"R₁ = R − R₂",
+  v:[["R","total resistance","Ω"],["R₁","resistance 1","Ω"],["R₂","resistance 2","Ω"]],
+  wk:["R = R₁ + R₂|R = [R₁] + [R₂]","R₁ = R − R₂|R₁ = [R] − [R₂]","R₂ = R − R₁|R₂ = [R] − [R₁]"],
+  s:sol_series
+},
+{
+  r:8, n:"Resistors in parallel", e:"1/R = 1/R₁ + 1/R₂ + …",
+  m:"Resistances across the same two points combine to a smaller total.",
+  u:"Use in parallel circuits, where every branch has the same voltage.",
+  c:"Branches connected across the same two points.",
+  w:"The total is always smaller than the smallest branch. Two equal resistors give half of one.",
+  re:"R = R₁R₂/(R₁ + R₂)      R₁ = RR₂/(R₂ − R)",
+  v:[["R","total resistance","Ω"],["R₁","resistance 1","Ω"],["R₂","resistance 2","Ω"]],
+  wk:["1/R = 1/R₁ + 1/R₂  →  R = R₁R₂/(R₁ + R₂)|R = ([R₁])([R₂])/([R₁] + [R₂])",
+      "R₁ = R·R₂/(R₂ − R)|R₁ = ([R])([R₂])/([R₂] − [R])",
+      "R₂ = R·R₁/(R₁ − R)|R₂ = ([R])([R₁])/([R₁] − [R])"],
+  s:sol_parallel
+},
+{
+  r:8, n:"Electromotive force", e:"ε = I·R + I·r = V + I·r",
+  m:"The energy per charge supplied by a source, part of it lost inside the source itself.",
+  u:"Use when a battery has internal resistance: terminal voltage, current, or the lost volts.",
+  c:"Single source of emf ε with internal resistance r driving current I through external R.",
+  w:"Terminal voltage V = ε − Ir is always less than ε while current flows. 'Lost volts' = Ir.",
+  re:"I = ε/(R + r)      R = ε/I − r      r = ε/I − R",
+  v:[["ε","electromotive force","V"],["I","current","A"],["R","external resistance","Ω"],["r","internal resistance","Ω"]],
+  wk:["ε = I(R + r)|ε = ([I])([R] + [r])",
+      "I = ε/(R + r)|I = [ε]/([R] + [r])",
+      "R = ε/I − r|R = [ε]/([I]) − [r]",
+      "r = ε/I − R|r = [ε]/([I]) − [R]"],
+  s:sol_emf
+},
+{
+  r:8, n:"Electrical energy", e:"E = V·I·t",
+  m:"The energy used by a component carrying a current for a time.",
+  u:"Use for electricity bills, heaters, and energy-transfer questions.",
+  c:"Steady current and voltage over the time t.",
+  w:"In joules this is E = VIt. To bill in kWh, divide by 3.6 × 10⁶.",
+  re:"V = E/(It)      I = E/(Vt)      t = E/(VI)",
+  v:[["E","electrical energy","J"],["V","potential difference","V"],["I","current","A"],["t","time","s"]],
+  wk:["E = V·I·t|E = ([V])([I])([t])",
+      "V = E/(I·t)|V = [E]/(([I])([t]))",
+      "I = E/(V·t)|I = [E]/(([V])([t]))",
+      "t = E/(V·I)|t = [E]/(([V])([I]))"],
+  s:sol_energy
+},
+{
+  r:8, n:"Electrical power (voltage and current)", e:"P = V·I",
+  m:"The rate at which a component transfers energy, from its voltage and current.",
+  u:"Use when voltmeter and ammeter readings are both available.",
+  c:"Steady voltage and current; V and I measured across and through the same component.",
+  w:"This is the first form of the listed line P = VI = I²R = V²/R.",
+  re:"V = P/I      I = P/V",
+  v:[["P","power","W"],["V","potential difference","V"],["I","current","A"]],
+  wk:["P = V·I|P = ([V])([I])","V = P/I|V = [P]/([I])","I = P/V|I = [P]/([V])"],
+  s:sol_power_vi
+},
+{
+  r:8, n:"Electrical power (current and resistance)", e:"P = I²·R",
+  m:"Power from the current through a resistor and its resistance.",
+  u:"Use when the current is known but the voltage is not — a common SPM shortcut.",
+  c:"Ohmic component; I is the current through R.",
+  w:"Because I is squared, doubling the current quadruples the power.",
+  re:"I = √(P/R)      R = P/I²",
+  v:[["P","power","W"],["I","current","A"],["R","resistance","Ω"]],
+  wk:["P = I²·R|P = [I]²([R])","I = √(P/R)|I = √([P]/([R]))","R = P/I²|R = [P]/[I]²"],
+  s:sol_power_ir
+},
+{
+  r:8, n:"Electrical power (voltage and resistance)", e:"P = V²/R",
+  m:"Power from the voltage across a resistor and its resistance.",
+  u:"Use when the supply voltage and the resistance are known, as in a heater element.",
+  c:"Ohmic component; V is the voltage across R.",
+  w:"Higher resistance at the same voltage means less power.",
+  re:"V = √(P·R)      R = V²/P",
+  v:[["P","power","W"],["V","potential difference","V"],["R","resistance","Ω"]],
+  wk:["P = V²/R|P = [V]²/([R])","V = √(P·R)|V = √(([P])([R]))","R = V²/P|R = [V]²/([P])"],
+  s:sol_power_vr
+},
+
+/* ---------- Form 5 · Chapter 4 · Electromagnetism ---------- */
+{
+  r:9, n:"Transformer turns ratio", e:"V₁/V₂ = N₁/N₂",
+  m:"The voltage ratio of a transformer equals the ratio of its turns.",
+  u:"Use for step-up and step-down transformer questions.",
+  c:"Ideal transformer: no flux loss, no resistance in the coils.",
+  w:"A step-up transformer raises voltage but lowers current — power is not created.",
+  re:"V₂ = V₁N₂/N₁      N₂ = N₁V₂/V₁",
+  v:[["V₁","primary voltage","V"],["V₂","secondary voltage","V"],["N₁","primary turns",""],["N₂","secondary turns",""]],
+  wk:["V₁/V₂ = N₁/N₂  →  V₁ = V₂N₁/N₂|V₁ = ([V₂])([N₁])/([N₂])",
+      "V₂ = V₁N₂/N₁|V₂ = ([V₁])([N₂])/([N₁])",
+      "N₁ = V₁N₂/V₂|N₁ = ([V₁])([N₂])/([V₂])",
+      "N₂ = V₂N₁/V₁|N₂ = ([V₂])([N₁])/([V₁])"],
+  s:sol_turns
+},
+{
+  r:9, n:"Ideal transformer (power)", e:"V₁·I₁ = V₂·I₂",
+  m:"In an ideal transformer the power in equals the power out.",
+  u:"Use to find the current on one side when the other side's V and I are known.",
+  c:"Ideal transformer, 100% efficiency.",
+  w:"With a real transformer use the efficiency equation instead; the output power is smaller.",
+  re:"I₂ = V₁I₁/V₂      V₂ = V₁I₁/I₂",
+  v:[["V₁","primary voltage","V"],["I₁","primary current","A"],["V₂","secondary voltage","V"],["I₂","secondary current","A"]],
+  wk:["V₁·I₁ = V₂·I₂  →  V₁ = V₂I₂/I₁|V₁ = ([V₂])([I₂])/([I₁])",
+      "I₁ = V₂I₂/V₁|I₁ = ([V₂])([I₂])/([V₁])",
+      "V₂ = V₁I₁/I₂|V₂ = ([V₁])([I₁])/([I₂])",
+      "I₂ = V₁I₁/V₂|I₂ = ([V₁])([I₁])/([V₂])"],
+  s:sol_ideal
+},
+{
+  r:9, n:"Transformer efficiency", e:"η = (V₂I₂)/(V₁I₁) × 100%",
+  m:"The percentage of input power that leaves as useful output power.",
+  u:"Use when a transformer is not ideal and heat losses are present.",
+  c:"Input and output measured at the same moment, same units.",
+  w:"Efficiency is always below 100%. Losses come from resistance in the coils, eddy currents and hysteresis.",
+  re:"output power = η × input power / 100",
+  v:[["η","efficiency","%"],["V₂","secondary voltage","V"],["I₂","secondary current","A"],
+     ["V₁","primary voltage","V"],["I₁","primary current","A"]],
+  wk:["η = (V₂I₂)/(V₁I₁) × 100%|η = ([V₂])([I₂])/(([V₁])([I₁])) × 100",
+      "V₂ = ηV₁I₁/(100·I₂)|V₂ = ([η])([V₁])([I₁])/(100([I₂]))",
+      "I₂ = ηV₁I₁/(100·V₂)|I₂ = ([η])([V₁])([I₁])/(100([V₂]))",
+      "V₁ = 100·V₂I₂/(η·I₁)|V₁ = 100([V₂])([I₂])/(([η])([I₁]))",
+      "I₁ = 100·V₂I₂/(η·V₁)|I₁ = 100([V₂])([I₂])/(([η])([V₁]))"],
+  s:sol_eff
+},
+
+/* ---------- Form 5 · Chapter 6 · Nuclear Physics ---------- */
+{
+  r:11, n:"Mass–energy equivalence", e:"E = m·c²",
+  m:"A mass m is equivalent to an enormous amount of energy.",
+  u:"Use for nuclear fission, fusion, and the mass defect of a nucleus.",
+  c:"c = 3.00 × 10⁸ m s⁻¹; the mass is the defect, not the whole nucleus.",
+  w:"Answers come out in joules. Divide by 1.6 × 10⁻¹³ to convert to MeV.",
+  re:"m = E/c²      c = √(E/m)",
+  v:[["E","energy released","J"],["m","mass defect","kg"],["c","speed of light","m s⁻¹",C_LIGHT]],
+  wk:["E = m·c²|E = ([m])[c]²","m = E/c²|m = [E]/[c]²","c = √(E/m)|c = √([E]/[m])"],
+  s:sol_emc2
+},
+{
+  r:11, n:"Radioactive decay (half-life)", e:"N = N₀·(½)ⁿ",
+  m:"How much of a sample remains after n half-lives have passed.",
+  u:"Use for activity, count rate, or number of undecayed nuclei after a time.",
+  c:"n is the number of half-lives; the decay is random but the pattern is statistical.",
+  w:"Find n from n = t/T½ first. After one half-life half remains, after two a quarter.",
+  re:"N₀ = N/(½)ⁿ      n = ln(N/N₀)/ln(½)      n = t/T½",
+  v:[["N","number remaining","counts s⁻¹ or nuclei"],["N₀","initial number","counts s⁻¹ or nuclei"],["n","number of half-lives",""]],
+  wk:["N = N₀(½)ⁿ|N = ([N₀])(½)^[n]",
+      "N₀ = N/(½)ⁿ|N₀ = [N]/(½)^[n]",
+      "n = ln(N/N₀)/ln(½)|n = ln([N]/[N₀])/ln(½)"],
+  s:sol_decay
+},
+
+/* ---------- Form 5 · Chapter 7 · Quantum Physics ---------- */
+{
+  r:12, n:"Photon energy", e:"E = h·f",
+  m:"The energy carried by one photon of light of frequency f.",
+  u:"Use whenever light is treated as particles: photoelectric effect, emission spectra.",
+  c:"h = 6.63 × 10⁻³⁴ J s; f in hertz.",
+  w:"Photon energy depends on frequency, not on brightness. Brighter light means more photons, not more energetic ones.",
+  re:"f = E/h      h = E/f",
+  v:[["E","photon energy","J"],["h","Planck's constant","J s",H_PLANCK],["f","frequency","Hz"]],
+  wk:["E = h·f|E = ([h])([f])","h = E/f|h = [E]/([f])","f = E/h|f = [E]/([h])"],
+  s:sol_photon
+},
+{
+  r:12, n:"Photon energy (wavelength form)", e:"E = h·c/λ",
+  m:"The same photon energy, written with wavelength instead of frequency.",
+  u:"Use when a wavelength is given — the usual form in SPM photoelectric questions.",
+  c:"Light in vacuum or air; λ in metres.",
+  w:"Convert nm to m first: 500 nm = 5.00 × 10⁻⁷ m.",
+  re:"λ = hc/E      h = Eλ/c",
+  v:[["E","photon energy","J"],["h","Planck's constant","J s",H_PLANCK],["c","speed of light","m s⁻¹",C_LIGHT],["λ","wavelength","m"]],
+  wk:["E = h·c/λ|E = ([h])([c])/([λ])",
+      "h = E·λ/c|h = ([E])([λ])/([c])",
+      "c = E·λ/h|c = ([E])([λ])/([h])",
+      "λ = h·c/E|λ = ([h])([c])/([E])"],
+  s:sol_photonlam
+},
+{
+  r:12, n:"Work function", e:"W = h·f₀",
+  m:"The minimum energy needed to release an electron from a metal surface.",
+  u:"Use to find the threshold frequency of a metal, or the work function from it.",
+  c:"Clean metal surface; f₀ is the lowest frequency that emits electrons.",
+  w:"Below f₀ no electrons leave at all, however bright the light.",
+  re:"f₀ = W/h      h = W/f₀",
+  v:[["W","work function","J"],["h","Planck's constant","J s",H_PLANCK],["f₀","threshold frequency","Hz"]],
+  wk:["W = h·f₀|W = ([h])([f₀])","h = W/f₀|h = [W]/([f₀])","f₀ = W/h|f₀ = [W]/([h])"],
+  s:sol_workfn
+},
+{
+  r:12, n:"Einstein's photoelectric equation", e:"h·f = W + ½·m·v²max",
+  m:"Photon energy splits into escaping the metal and the kinetic energy of the electron.",
+  u:"Use to find the maximum speed of photoelectrons, the work function, or the threshold frequency.",
+  c:"Single photon absorbed by a single electron; v(max) is the fastest electron.",
+  w:"hf must exceed W, otherwise nothing is emitted. The ½mv² term is the maximum kinetic energy.",
+  re:"K(max) = hf − W      v(max) = √(2(hf − W)/m)",
+  v:[["f","frequency of the light","Hz"],["W","work function","J"],["m","mass of an electron","kg"],
+     ["v","maximum speed of the electron","m s⁻¹"],["h","Planck's constant","J s",H_PLANCK]],
+  wk:["f = (W + ½mv²max)/h|f = ([W] + ½([m])[v]²)/([h])",
+      "W = hf − ½mv²max|W = ([h])([f]) − ½([m])[v]²",
+      "m = 2(hf − W)/v²max|m = 2(([h])([f]) − [W])/[v]²",
+      "v(max) = √(2(hf − W)/m)|v = √(2(([h])([f]) − [W])/[m])",
+      "h = (W + ½mv²max)/f|h = ([W] + ½([m])[v]²)/([f])"],
+  s:sol_photo
+}
+
+);
+
+/* normalise the short-hand variable tuples into objects */
+FORMULAS.forEach((f, i) => {
+  f.id = "f" + i;
+  f.solve = f.s;
+  f.vars = f.v.map(t => ({ sym:t[0], name:t[1], unit:t[2] || "", def:t[3], isConst:t.length > 3 }));
+});
+/* =========================================================================
+   data-notes.js — one card per chapter: the facts that get marked, and
+   the three mistakes that cost the most.
+   ========================================================================= */
+
+const NOTES = [
+
+/* 0 · Form 4 · Chapter 1 · Measurement */
+{
+  headline:"A measurement is a number, a unit, and an admission of doubt.",
+  points:[
+    "Base quantities: length (m), mass (kg), time (s), temperature (K), current (A). Every other quantity is built from these.",
+    "Derived units follow the algebra: speed m s⁻¹, force kg m s⁻² = N, pressure N m⁻² = Pa, work N m = J.",
+    "Read a ruler or vernier to the smallest division, then add one estimated digit. That extra digit is what 'precision' means.",
+    "Accuracy is closeness to the true value. Precision is closeness of repeated readings to each other. They are not the same thing.",
+    "A zero error shifts every reading by the same amount. Check the vernier or micrometer against its closed jaws before you trust it.",
+    "On a graph, the gradient is Δy/Δx taken over the widest triangle you can draw, and the intercept is read where the line crosses the axis.",
+    "Uncertainty of a single reading is half the smallest division; for repeated readings use half the range."
+  ],
+  traps:[
+    "Do not tidy 2.50 into 2.5. The trailing zero is a real digit and it carries the precision.",
+    "Random error scatters above and below and averages out; systematic error pulls every reading the same way and does not.",
+    "When the question says 'suitable instrument', name it and give its precision — a metre rule to 0.1 cm, a vernier to 0.01 cm."
+  ]
+},
+
+/* 1 · Form 4 · Chapter 2 · Force and Motion I */
+{
+  headline:"Motion is three graphs and three equations, and they say the same thing.",
+  points:[
+    "Distance and speed are scalars. Displacement and velocity carry direction, and the sign is part of the answer.",
+    "For constant acceleration only: v = u + at, s = ut + ½at², v² = u² + 2as.",
+    "The gradient of a velocity–time graph is acceleration; the area under it is displacement.",
+    "Newton's second law uses the resultant force: F = ma. Draw the arrows before you write the equation.",
+    "Momentum p = mv. Impulse Ft = mv − mu, and it equals the change in momentum, not the momentum itself.",
+    "Free fall is constant acceleration g = 9.81 m s⁻² downwards, with air resistance ignored.",
+    "Weight is a force, W = mg; mass is not."
+  ],
+  traps:[
+    "A ball thrown up slows at g and speeds up coming down at g. If up is positive, a = −g for the whole flight — choose once and keep it.",
+    "s = ut + ½at² measures from where the body was at t = 0. If it started earlier, your s is not the total distance.",
+    "Deceleration is a negative acceleration, not a negative speed."
+  ]
+},
+
+/* 2 · Form 4 · Chapter 3 · Gravitation */
+{
+  headline:"Gravity is an inverse-square conversation between two masses.",
+  points:[
+    "F = Gm₁m₂/r², with G = 6.67×10⁻¹¹ N m² kg⁻² and r measured from centre to centre.",
+    "Doubling r divides the force by four. Tripling r divides it by nine.",
+    "Field strength at a distance: g = GM/r². It weakens with height, which is why satellites far out move slowly.",
+    "Kepler's third law: T² is proportional to a³, so T²/a³ is the same for every planet around one star.",
+    "A satellite stays up when its orbital speed supplies exactly the centripetal force: v = √(GM/(R + h)).",
+    "Geostationary means a 24-hour period, above the equator, moving with the Earth — three conditions, all needed.",
+    "Escape velocity v = √(2GM/R) is the speed at which kinetic energy equals the depth of the gravitational well."
+  ],
+  traps:[
+    "r is never the height above the surface — add the planet's radius.",
+    "G and g are different letters and different things; do not substitute one for the other.",
+    "Keep masses in kg and distances in m; a km left unconverted is the most common lost mark in this chapter."
+  ]
+},
+
+/* 3 · Form 4 · Chapter 4 · Heat */
+{
+  headline:"Heat is energy in transit; temperature is the average kinetic energy it leaves behind.",
+  points:[
+    "Two bodies in thermal equilibrium have equal temperature and zero net heat flow. Heat still crosses both ways — equally.",
+    "Q = mcθ raises the temperature of a mass. Q = mL changes its state at constant temperature.",
+    "Specific heat capacity is per kilogram: the energy to lift 1 kg by 1 °C. Heat capacity is for the whole object.",
+    "Boyle: P₁V₁ = P₂V₂ at constant temperature. Charles: V₁/T₁ = V₂/T₂ at constant pressure. Pressure law: P₁/T₁ = P₂/T₂ at constant volume.",
+    "All three gas laws need kelvin. T(K) = θ(°C) + 273.",
+    "Heat lost by the hot body equals heat gained by the cold one, only when the container is insulated and nothing escapes.",
+    "A mercury thermometer is read against two fixed points: 0 °C at ice, 100 °C at steam. Interpolate between them."
+  ],
+  traps:[
+    "Never put θ into Q = mL. During a change of state the temperature does not move.",
+    "A large mass at a low temperature can hold more energy than a small mass that is hotter.",
+    "For a gas law question, write the kelvin values down first, before any algebra."
+  ]
+},
+
+/* 4 · Form 4 · Chapter 5 · Waves */
+{
+  headline:"A wave carries energy and information, never matter.",
+  points:[
+    "v = fλ, and f = 1/T. Frequency is set by the source; it does not change when the wave enters a new medium.",
+    "Transverse: vibration across the direction of travel. Longitudinal: vibration along it, in compressions and rarefactions.",
+    "Amplitude is the maximum displacement from rest; wavelength is the distance between two points in phase.",
+    "Refraction happens because the speed changes. Since f is fixed, λ must change with it.",
+    "Diffraction is most obvious when the gap is about the same size as the wavelength, or smaller.",
+    "Interference needs two coherent sources: same frequency, constant phase difference.",
+    "Damping removes energy, so amplitude falls while the period stays almost the same. Resonance is driving at the natural frequency."
+  ],
+  traps:[
+    "Do not say the frequency changes when a wave slows down. It does not — the wavelength does.",
+    "Amplitude never affects speed or frequency.",
+    "Two sources are not coherent just because they are loud; they must share a frequency and a fixed phase relationship."
+  ]
+},
+
+/* 5 · Form 4 · Chapter 6 · Light and Optics */
+{
+  headline:"Light bends because it slows, and lenses are just careful bends.",
+  points:[
+    "Refractive index n = sin i / sin r = c/v = real depth / apparent depth.",
+    "Total internal reflection needs two things at once: light going from denser to less dense, and the angle of incidence above the critical angle c, where sin c = 1/n.",
+    "Thin lens: 1/f = 1/u + 1/v. Magnification m = v/u = hᵢ/hₒ.",
+    "Power P = 1/f with f in metres. Convex is positive, concave is negative.",
+    "Signs: real image distances positive, virtual negative; convex focal length positive, concave negative.",
+    "A concave lens always gives a virtual, upright, diminished image. A convex lens depends on where the object stands.",
+    "Draw two rays: parallel-then-through-focus, and through-centre-undeviated. Where they meet is the image."
+  ],
+  traps:[
+    "n is always greater than 1; an answer below 1 means the fraction was upside down.",
+    "A negative image distance is not an error — it means the image is virtual and on the same side as the object.",
+    "Convert centimetres to metres before P = 1/f, or your dioptre will be out by a hundred."
+  ]
+},
+
+/* 6 · Form 5 · Chapter 1 · Force and Motion II */
+{
+  headline:"Forces are arrows: add them head to tail, or split them into parts.",
+  points:[
+    "Resolve before you add: Fx = F cos θ, Fy = F sin θ, with θ measured from the horizontal.",
+    "Equilibrium means the resultant is zero — the force triangle closes.",
+    "Friction opposes relative motion, not motion itself. At the point of slipping, F = μN.",
+    "Work W = Fs cos θ. It is zero when the force is perpendicular to the displacement.",
+    "Energy: kinetic ½mv², gravitational mgh, elastic ½kx² or ½Fx.",
+    "Power P = W/t, and for a body moving at constant speed P = Fv.",
+    "Momentum is conserved when no external force acts. Kinetic energy is conserved only in an elastic collision."
+  ],
+  traps:[
+    "Hooke's law F = kx needs x in metres; a spring constant in N m⁻¹ is meaningless against centimetres.",
+    "Momentum is a vector: a body reversing direction changes sign, not just speed.",
+    "In an inelastic collision momentum survives but kinetic energy does not — do not set them equal."
+  ]
+},
+
+/* 7 · Form 5 · Chapter 2 · Pressure */
+{
+  headline:"Pressure is force spread thin, and in a liquid it grows with depth.",
+  points:[
+    "P = F/A in pascals. One pascal is one newton per square metre.",
+    "In a liquid P = hρg: depth, density and gravity, and nothing else. The shape of the container does not matter.",
+    "Atmospheric pressure is about 1.0×10⁵ Pa, which holds up 76 cm of mercury or about 10 m of water.",
+    "Pascal's principle: pressure applied to a trapped liquid is transmitted undiminished, so F₁/A₁ = F₂/A₂ in a hydraulic press.",
+    "Archimedes: the upthrust equals the weight of fluid displaced, so a floating body displaces its own weight.",
+    "Bernoulli: where a fluid moves faster, its pressure is lower."
+  ],
+  traps:[
+    "h is vertical depth below the surface, not the length of a slanted tube.",
+    "A wider tank does not give greater pressure at the same depth.",
+    "Water is 1000 kg m⁻³, not 1 g cm⁻³, when you work in SI."
+  ]
+},
+
+/* 8 · Form 5 · Chapter 3 · Electricity */
+{
+  headline:"Charge is conserved, energy per charge is what we call voltage, and resistance is the toll.",
+  points:[
+    "I = Q/t, so Q = It. One electron carries 1.6×10⁻¹⁹ C.",
+    "Voltage is energy per charge: V = W/Q. EMF is the energy given per coulomb by the source; potential difference is the energy taken per coulomb by a component.",
+    "Ohm's law V = IR holds for a conductor at constant temperature. A filament lamp is not ohmic.",
+    "Series: one path, same current, voltages add, resistances add.",
+    "Parallel: same voltage, currents add, and 1/R adds.",
+    "Power P = VI = I²R = V²/R. Energy E = Pt, and household bills use the kilowatt-hour.",
+    "Resistance of a wire R = ρl/A: longer is worse, thicker is better."
+  ],
+  traps:[
+    "Current is not used up as it goes round. It is the same before and after every component in series.",
+    "An ammeter goes in series with low resistance; a voltmeter goes in parallel with high resistance.",
+    "kWh measures energy, kW measures power. A 1 kW heater for 2 hours is 2 kWh, not 2 kW."
+  ]
+},
+
+/* 9 · Form 5 · Chapter 4 · Electromagnetism */
+{
+  headline:"A current makes a magnetic field, and a changing field makes a current.",
+  points:[
+    "Right-hand grip rule: thumb along the current, fingers curl the way the field goes.",
+    "A current-carrying wire in a field feels F = BIl sin θ; the force is greatest when the wire is perpendicular to the field and zero when it is parallel.",
+    "A moving charge feels F = Bqv. Its path curves into a circle because the force is always perpendicular to the velocity.",
+    "Fleming's left hand gives the motor effect; the right hand gives the generator effect.",
+    "Faraday: the induced EMF is proportional to the rate of change of magnetic flux. Lenz: the induced current opposes the change that made it.",
+    "Transformer: Vₛ/Vₚ = Nₛ/Nₚ. For an ideal transformer VₚIₚ = VₛIₛ, so stepping voltage up steps current down."
+  ],
+  traps:[
+    "Lenz's law is conservation of energy wearing a disguise — say that in the explanation, not just 'it opposes'.",
+    "A transformer needs a changing flux, so it works only with alternating current.",
+    "sin θ uses the angle between the wire and the field, not with the normal."
+  ]
+},
+
+/* 10 · Form 5 · Chapter 5 · Electronics */
+{
+  headline:"No formula is prescribed here: this chapter is marked on description and reasoning.",
+  points:[
+    "Thermionic emission: a heated metal surface releases electrons. Rate rises with temperature, surface area and the choice of metal.",
+    "An electron gun accelerates those electrons with a high voltage; they then travel in a beam.",
+    "In a cathode-ray oscilloscope the Y-plates move the trace up and down, the time-base sweeps it across, and the Y-gain sets the scale.",
+    "A diode conducts when forward biased and blocks when reverse biased, which is what makes rectification possible.",
+    "Half-wave rectification uses one diode; full-wave uses a bridge of four.",
+    "A transistor works as a switch: a small base current controls a much larger collector current.",
+    "Logic gates: NOT inverts, AND needs both, OR needs either, NAND and NOR are their negations."
+  ],
+  traps:[
+    "Say 'forward biased' explicitly when you explain conduction; the mark is for the direction, not the word 'conducts'.",
+    "On a CRO, the time-base controls horizontal speed and the Y-gain controls vertical size. Do not mix them up.",
+    "When a question asks for a truth table, fill every row — a partial table scores partial marks only."
+  ]
+},
+
+/* 11 · Form 5 · Chapter 6 · Nuclear Physics */
+{
+  headline:"Unstable nuclei settle down at random, and the missing mass becomes energy.",
+  points:[
+    "Nucleon number A = protons + neutrons; proton number Z = protons. Isotopes share Z and differ in A.",
+    "Alpha is a helium nucleus: A falls by 4, Z falls by 2. Beta is an electron: A unchanged, Z rises by 1. Gamma changes neither.",
+    "Half-life is the time for half the undecayed nuclei to decay. After n half-lives, N = N₀ (½)ⁿ.",
+    "The count rate follows the same halving rule, which is how archaeology dates wood from its carbon-14 activity.",
+    "Mass defect is the mass that disappears in a reaction; E = mc² turns it into energy.",
+    "1 u = 1.66×10⁻²⁷ kg, so an atomic mass in u becomes kilograms by multiplying.",
+    "Fission splits a heavy nucleus and releases neutrons; fusion joins light ones and needs enormous temperature."
+  ],
+  traps:[
+    "Half-life does not halve the mass you can see — it halves the number of undecayed nuclei.",
+    "Mass defect is before minus after, not the mass of the uranium.",
+    "In a decay equation the nucleon numbers and the proton numbers must balance on both sides separately."
+  ]
+},
+
+/* 12 · Form 5 · Chapter 7 · Quantum Physics */
+{
+  headline:"Light arrives in packets, and one electron can only take one packet.",
+  points:[
+    "A photon carries E = hf = hc/λ, with h = 6.63×10⁻³⁴ J s. Its momentum is p = h/λ.",
+    "De Broglie: any particle with momentum has a wavelength λ = h/mv, which is why a cricket ball's wave is undetectable.",
+    "A beam of n photons per second carries power P = nhf.",
+    "The photoelectric effect happens only above a threshold frequency f₀, however bright the light.",
+    "Work function W = hf₀ is the minimum energy to free an electron; the rest becomes kinetic energy: hf = W + K(max).",
+    "Brightness sets the number of photons, so it sets the current. Frequency sets each photon's energy, so it sets K(max).",
+    "Graph of K(max) against f: gradient h, intercept −W, and the threshold frequency where it crosses the axis."
+  ],
+  traps:[
+    "Bright red light never ejects electrons from a metal whose threshold is in the ultraviolet, no matter how intense it is.",
+    "K(max) does not change when intensity changes — only the number of electrons, and therefore the current, changes.",
+    "Convert nanometres to metres before dividing by λ, or hc/λ will be out by a factor of a billion."
+  ]
+}
+
+];
+/* =========================================================================
+   data-questions.js — the question bank, in the SPM style.
+   k = correct option index (0..3), r = realm, lvl = 1 recall 2 apply 3 demand
+   ========================================================================= */
+
+const QUESTIONS = [
+
+/* Form 4 · Chapter 1 · Measurement */
+{ q:"Which of these is a base quantity in the SI system?",
+  o:["Temperature","Force","Pressure","Velocity"], k:0, r:0, lvl:1,
+  why:"Temperature is one of the seven base quantities. Force, pressure and velocity are all built from length, mass and time." },
+{ q:"The pascal, expressed in base SI units, is",
+  o:["kg m² s⁻²","kg m⁻² s⁻³","kg m⁻¹ s⁻²","kg m s⁻²"], k:2, r:0, lvl:2,
+  why:"Pressure is force over area: (kg m s⁻²) / m² = kg m⁻¹ s⁻²." },
+{ q:"A vernier caliper has a smallest division of 0.01 cm. The uncertainty of a single reading is best stated as",
+  o:["±0.05 cm","±0.005 cm","±0.01 cm","±0.1 cm"], k:1, r:0, lvl:2,
+  why:"For a single reading the uncertainty is half the smallest division, so 0.01 / 2 = 0.005 cm." },
+{ q:"A micrometer screw gauge that reads 0.02 mm when its jaws are closed is used for a whole experiment. This is",
+  o:["a parallax error, and it disappears if you look straight on",
+     "a random error, and it averages out over many readings",
+     "a systematic error, and it can be removed by subtracting 0.02 mm from every reading",
+     "not an error at all, because the instrument still works"], k:2, r:0, lvl:2,
+  why:"A zero error shifts every reading by the same amount, which is the signature of a systematic error. Repeat readings will not remove it." },
+
+/* Form 4 · Chapter 2 · Force and Motion I */
+{ q:"A velocity–time graph is a straight line from (0 s, 2 m s⁻¹) to (5 s, 12 m s⁻¹). The acceleration is",
+  o:["2.8 m s⁻²","0.5 m s⁻²","2 m s⁻²","2.4 m s⁻²"], k:2, r:1, lvl:2,
+  why:"Acceleration is the gradient: (12 − 2) / (5 − 0) = 2.0 m s⁻²." },
+{ q:"A car starts from rest and accelerates at 2.0 m s⁻² for 5.0 s. Its final velocity is",
+  o:["2.5 m s⁻¹","10 m s⁻¹","50 m s⁻¹","7 m s⁻¹"], k:1, r:1, lvl:1,
+  why:"v = u + at = 0 + (2.0)(5.0) = 10 m s⁻¹." },
+{ q:"A car travelling at 20 m s⁻¹ brakes to rest in 50 m. Its acceleration is",
+  o:["-0.4 m s⁻²","-2 m s⁻²","-8 m s⁻²","-4 m s⁻²"], k:3, r:1, lvl:2,
+  why:"v² = u² + 2as gives a = (0 − 20²)/(2 × 50) = −400/100 = −4.0 m s⁻². The minus sign means it opposes the motion." },
+{ q:"A stone is dropped from rest and falls for 3.0 s. Take g = 9.81 m s⁻² and ignore air resistance. It has fallen",
+  o:["14.7 m","29.4 m","44.1 m","88.3 m"], k:2, r:1, lvl:2,
+  why:"s = ut + ½at² = 0 + ½(9.81)(3.0²) = 44.1 m." },
+{ q:"A 1200 kg car moves at 15 m s⁻¹. Its momentum is",
+  o:["80 kg m s⁻¹","1.8×10⁴ kg m s⁻¹","1800 kg m s⁻¹","3.6×10⁴ kg m s⁻¹"], k:1, r:1, lvl:2,
+  why:"p = mv = (1200)(15) = 1.8×10⁴ kg m s⁻¹." },
+{ q:"A 0.50 kg ball hits a wall at 8.0 m s⁻¹ and rebounds at 6.0 m s⁻¹ along the same line. The impulse on the ball is",
+  o:["4 N s","7 N s","3 N s","1 N s"], k:1, r:1, lvl:3,
+  why:"Impulse = change in momentum = m(v − u) = 0.50(6.0 − (−8.0)) = 7.0 N s. The reversal makes the change 14 m s⁻¹, not 2 m s⁻¹." },
+
+/* Form 4 · Chapter 3 · Gravitation */
+{ q:"Two masses of 50 kg and 80 kg are 2.0 m apart. The gravitational force between them is",
+  o:["1.33×10⁻⁷ N","6.67×10⁻⁸ N","3.34×10⁻⁸ N","2.67×10⁻⁷ N"], k:1, r:2, lvl:1,
+  why:"F = Gm₁m₂/r² = (6.67×10⁻¹¹)(50)(80)/(2.0²) = 6.67×10⁻⁸ N." },
+{ q:"If the distance between two masses is doubled while the masses stay the same, the gravitational force becomes",
+  o:["twice its original value","half of its original value",
+     "one quarter of its original value","four times its original value"], k:2, r:2, lvl:1,
+  why:"F is inversely proportional to r². Doubling r multiplies the force by 1/2² = 1/4." },
+{ q:"At a height where the distance from the Earth's centre is twice the Earth's radius, the gravitational field strength is",
+  o:["2.45 N kg⁻¹","1.23 N kg⁻¹","19.6 N kg⁻¹","4.91 N kg⁻¹"], k:0, r:2, lvl:2,
+  why:"g = GM/r², so doubling r divides g by four: 9.81 / 4 = 2.45 N kg⁻¹." },
+{ q:"A satellite orbits at 6.97×10⁶ m from the Earth's centre. Take GM = 3.98×10¹⁴ m³ s⁻². Its orbital speed is",
+  o:["1.07×10⁴ m s⁻¹","2390 m s⁻¹","1×10⁴ m s⁻¹","7557 m s⁻¹"], k:3, r:2, lvl:3,
+  why:"v = √(GM/r) = √(3.98×10¹⁴ / 6.97×10⁶) = 7.56×10³ m s⁻¹." },
+{ q:"Mars has mass 6.39×10²³ kg and radius 3.37×10⁶ m. Its escape velocity is",
+  o:["1.01×10⁴ m s⁻¹","3556 m s⁻¹","2515 m s⁻¹","5029 m s⁻¹"], k:3, r:2, lvl:3,
+  why:"v = √(2GM/R) = √(2 × 6.67×10⁻¹¹ × 6.39×10²³ / 3.37×10⁶) = 5.03×10³ m s⁻¹." },
+
+/* Form 4 · Chapter 4 · Heat */
+{ q:"3.0 kg of a metal absorbs 9.45×10⁴ J and rises from 28 °C to 63 °C. Its specific heat capacity is",
+  o:["500 J kg⁻¹ °C⁻¹","2700 J kg⁻¹ °C⁻¹","346 J kg⁻¹ °C⁻¹","900 J kg⁻¹ °C⁻¹"], k:3, r:3, lvl:2,
+  why:"c = Q/(mθ) = 9.45×10⁴ / (3.0 × 35) = 900 J kg⁻¹ °C⁻¹." },
+{ q:"A 1.5 kW heater raises the temperature of 0.50 kg of water by 50 °C in 70 s. The specific heat capacity of the water is",
+  o:["60 J kg⁻¹ °C⁻¹","2.1×10⁵ J kg⁻¹ °C⁻¹","2100 J kg⁻¹ °C⁻¹","4200 J kg⁻¹ °C⁻¹"], k:3, r:3, lvl:2,
+  why:"Energy supplied = Pt = 1500 × 70 = 1.05×10⁵ J. c = Q/(mθ) = 1.05×10⁵ / (0.50 × 50) = 4200 J kg⁻¹ °C⁻¹." },
+{ q:"The specific latent heat of fusion of ice is 3.36×10⁵ J kg⁻¹. The heat needed to melt 0.50 kg of ice at 0 °C is",
+  o:["3.36×10⁵ J","2.1×10⁵ J","1.68×10⁵ J","8.4×10⁴ J"], k:2, r:3, lvl:2,
+  why:"Q = mL = (0.50)(3.36×10⁵) = 1.68×10⁵ J. No temperature change, so mcθ does not appear." },
+{ q:"A tyre holds air at 230 kPa when the temperature is 27 °C. At constant volume, the pressure at 57 °C is",
+  o:["23 kPa","209 kPa","253 kPa","486 kPa"], k:2, r:3, lvl:2,
+  why:"The pressure law needs kelvin: 300 K and 330 K. P₂ = P₁T₂/T₁ = 230 × 330/300 = 253 kPa." },
+{ q:"A gas at 100 kPa occupies 600 cm³. At constant temperature it is compressed to 200 cm³. Its new pressure is",
+  o:["33.3 kPa","300 kPa","200 kPa","150 kPa"], k:1, r:3, lvl:2,
+  why:"Boyle's law: P₁V₁ = P₂V₂, so P₂ = 100 × 600/200 = 300 kPa. The volume fell to a third, so the pressure tripled." },
+
+/* Form 4 · Chapter 5 · Waves */
+{ q:"A wave has a period of 0.25 s. Its frequency is",
+  o:["4 Hz","2.5 Hz","8 Hz","0.25 Hz"], k:0, r:4, lvl:1,
+  why:"f = 1/T = 1/0.25 = 4.0 Hz." },
+{ q:"A wave of frequency 50 Hz travels with wavelength 4.0 m. Its speed is",
+  o:["400 m s⁻¹","200 m s⁻¹","0.08 m s⁻¹","12.5 m s⁻¹"], k:1, r:4, lvl:1,
+  why:"v = fλ = 50 × 4.0 = 200 m s⁻¹." },
+{ q:"A water wave passes from deep water into shallow water. Which statement is correct?",
+  o:["The frequency falls, the speed stays the same and the wavelength shortens",
+     "The wavelength stays the same and the frequency rises",
+     "The frequency stays the same, the speed rises and the wavelength lengthens",
+     "The frequency stays the same, the speed falls and the wavelength shortens"], k:3, r:4, lvl:2,
+  why:"Frequency is fixed by the source. In shallower water the wave slows, so v = fλ forces λ to shorten." },
+{ q:"Diffraction of a water wave through a gap is most noticeable when",
+  o:["the gap is much wider than the wavelength","the wave is travelling fast",
+     "the width of the gap is about the same as, or smaller than, the wavelength",
+     "the amplitude of the wave is large"], k:2, r:4, lvl:2,
+  why:"Spreading is greatest when the gap and the wavelength are comparable. A wide gap lets the wave pass almost straight through." },
+{ q:"A wave completes 5 full oscillations in 1.0 s. Its period is",
+  o:["0.2 s","0.5 s","1 s","5 s"], k:0, r:4, lvl:1,
+  why:"Five cycles per second means f = 5 Hz, so T = 1/f = 0.20 s." },
+
+/* Form 4 · Chapter 6 · Light and Optics */
+{ q:"Light passes from air into glass with an angle of incidence of 45° and an angle of refraction of 30°. The refractive index is",
+  o:["1.4","0.71","1","1.5"], k:0, r:5, lvl:2,
+  why:"n = sin i / sin r = sin 45° / sin 30° = 0.7071/0.5000 = 1.41. n has no unit." },
+{ q:"The refractive index of water is 1.33. Its critical angle is",
+  o:["24.4 °","33 °","48.8 °","41.2 °"], k:2, r:5, lvl:2,
+  why:"sin c = 1/n = 1/1.33 = 0.752, so c = 48.8°. Beyond this angle the light is totally internally reflected." },
+{ q:"A converging lens of focal length 15 cm forms an image of an object 30 cm away. The image distance is",
+  o:["10 cm","15 cm","30 cm","45 cm"], k:2, r:5, lvl:2,
+  why:"1/v = 1/f − 1/u = 1/15 − 1/30 = 1/30, so v = 30 cm. The image is real, inverted and the same size (m = 1)." },
+{ q:"A lens is labelled +5 D. It is",
+  o:["a convex lens of focal length 5 cm","a convex lens of focal length 20 cm",
+     "a concave lens of focal length 5 cm","a concave lens of focal length 20 cm"], k:1, r:5, lvl:1,
+  why:"P = 1/f with f in metres, so f = 1/5 = 0.20 m = 20 cm. A positive power means a converging, convex lens." },
+{ q:"A pool is 1.20 m deep and the refractive index of water is 1.33. The apparent depth of the pool is",
+  o:["1.6 m","0.6 m","-0.13 m","0.902 m"], k:3, r:5, lvl:2,
+  why:"n = real depth / apparent depth, so apparent = 1.20/1.33 = 0.90 m. The pool looks shallower than it is." },
+
+/* Form 5 · Chapter 1 · Force and Motion II */
+{ q:"A force of 50 N acts at 30° above the horizontal. Its horizontal component is",
+  o:["28.9 N","50 N","43.3 N","25 N"], k:2, r:6, lvl:2,
+  why:"Fx = F cos θ = 50 × cos 30° = 43.3 N. The vertical component would be F sin θ = 25 N." },
+{ q:"A spring of spring constant 200 N m⁻¹ is stretched by 15 cm. The force in the spring is",
+  o:["3000 N","15 N","1333 N","30 N"], k:3, r:6, lvl:2,
+  why:"F = kx with x in metres: F = 200 × 0.15 = 30 N." },
+{ q:"The elastic potential energy stored in that stretched spring is",
+  o:["30 J","15 J","2.25 J","4.5 J"], k:2, r:6, lvl:2,
+  why:"E = ½kx² = ½(200)(0.15²) = 2.25 J. Note the square on x." },
+{ q:"A force of 20 N pulls a box 5.0 m along the floor at 60° to the horizontal. The work done is",
+  o:["100 J","50 J","25 J","86.6 J"], k:1, r:6, lvl:2,
+  why:"W = Fs cos θ = 20 × 5.0 × cos 60° = 50 J. Only the component along the motion does work." },
+{ q:"A 2.0 kg trolley moving at 3.0 m s⁻¹ collides with a stationary 1.0 kg trolley and they move off together. Their common velocity is",
+  o:["2 m s⁻¹","1.5 m s⁻¹","3 m s⁻¹","6 m s⁻¹"], k:0, r:6, lvl:3,
+  why:"Momentum is conserved: (2.0)(3.0) = (3.0)v, so v = 2.0 m s⁻¹. Kinetic energy is not conserved here." },
+
+/* Form 5 · Chapter 2 · Pressure */
+{ q:"The pressure 3.0 m below the surface of water is",
+  o:["3000 Pa","5.89×10⁴ Pa","2.94×10⁴ Pa","1.47×10⁴ Pa"], k:2, r:7, lvl:1,
+  why:"P = hρg = (3.0)(1000)(9.81) = 2.94×10⁴ Pa. This is the pressure due to the water alone." },
+{ q:"In a hydraulic press a force of 100 N acts on a piston of area 0.010 m². The force produced on a piston of area 0.50 m² is",
+  o:["500 N","5000 N","100 N","2 N"], k:1, r:7, lvl:2,
+  why:"Pascal's principle: F₁/A₁ = F₂/A₂, so F₂ = 100 × (0.50/0.010) = 5000 N. The force is multiplied, but the distance moved is not." },
+{ q:"A block of volume 0.020 m³ is completely submerged in water. The upthrust on it is",
+  o:["196 N","98.1 N","20 N","1962 N"], k:0, r:7, lvl:2,
+  why:"Upthrust = weight of fluid displaced = ρVg = (1000)(0.020)(9.81) = 196 N." },
+{ q:"Atmospheric pressure is often quoted as 76 cm Hg. This means",
+  o:["the atmosphere is 76 cm thick","a column of mercury 76 cm high produces that pressure",
+     "mercury boils at 76 °C","the density of air is 76 cm⁻³"], k:1, r:7, lvl:2,
+  why:"Atmospheric pressure balances a mercury column of 76 cm. That is about 1.0×10⁵ Pa, or roughly 10 m of water." },
+{ q:"The pressure due to water at a depth of 20 m is",
+  o:["3.92×10⁵ Pa","2×10⁴ Pa","1.96×10⁵ Pa","1.96×10⁴ Pa"], k:2, r:7, lvl:2,
+  why:"P = hρg = (20)(1000)(9.81) = 1.96×10⁵ Pa." },
+
+/* Form 5 · Chapter 3 · Electricity */
+{ q:"1.25×10¹⁸ electrons pass a point in a conductor in 5.0 s. The current is",
+  o:["0.04 A","1 A","2.5×10¹⁷ A","0.2 A"], k:0, r:8, lvl:2,
+  why:"Q = Ne = 1.25×10¹⁸ × 1.6×10⁻¹⁹ = 0.20 C. I = Q/t = 0.20/5.0 = 0.040 A." },
+{ q:"A 6.0 Ω resistor and a 3.0 Ω resistor are connected in parallel. The combined resistance is",
+  o:["4.5 Ω","12 Ω","2 Ω","9 Ω"], k:2, r:8, lvl:1,
+  why:"1/R = 1/6 + 1/3 = 1/2, so R = 2.0 Ω. A parallel pair is always smaller than the smaller resistor." },
+{ q:"A lamp rated 60 W at 240 V has a resistance of",
+  o:["1.44×10⁴ Ω","4 Ω","960 Ω","0.25 Ω"], k:2, r:8, lvl:2,
+  why:"P = V²/R, so R = V²/P = 240²/60 = 960 Ω." },
+{ q:"A 1.5 kW heater runs for 4.0 hours a day for 30 days. At RM0.30 per kWh, the cost is",
+  o:["180 RM","13.5 RM","1.8 RM","54 RM"], k:3, r:8, lvl:3,
+  why:"Energy = 1.5 kW × 4.0 h × 30 = 180 kWh. Cost = 180 × 0.30 = RM54." },
+{ q:"A 12 V supply is connected to 2.0 Ω and 4.0 Ω in series. The voltage across the 4.0 Ω resistor is",
+  o:["8 V","12 V","4 V","6 V"], k:0, r:8, lvl:2,
+  why:"R(total) = 6.0 Ω, so I = 12/6 = 2.0 A. V = IR = 2.0 × 4.0 = 8.0 V." },
+
+/* Form 5 · Chapter 4 · Electromagnetism */
+{ q:"A 0.20 m wire carrying 4.0 A sits at right angles to a 0.50 T field. The force on it is",
+  o:["0.1 N","0.4 N","2 N","0.8 N"], k:1, r:9, lvl:2,
+  why:"F = BIl sin θ = (0.50)(4.0)(0.20)(sin 90°) = 0.40 N." },
+{ q:"A transformer has 500 turns on the primary and 50 turns on the secondary. With 240 V on the primary, the secondary voltage is",
+  o:["240 V","2400 V","120 V","24 V"], k:3, r:9, lvl:2,
+  why:"Vₛ/Vₚ = Nₛ/Nₚ, so Vₛ = 240 × 50/500 = 24 V. This is a step-down transformer." },
+{ q:"Lenz's law states that the induced current",
+  o:["flows in the same direction as the change in flux",
+     "opposes the change in magnetic flux that produced it",
+     "depends only on the resistance of the coil",
+     "is always zero in a closed coil"], k:1, r:9, lvl:1,
+  why:"The induced current always acts to oppose the change that caused it. That is conservation of energy in another form." },
+{ q:"A transformer will not work with a steady direct current because",
+  o:["a steady current produces a constant flux, so no EMF is induced",
+     "the resistance of the secondary is too high",
+     "direct current cannot flow through a coil",
+     "the iron core blocks direct current"], k:0, r:9, lvl:2,
+  why:"Induction needs a changing flux. A steady d.c. gives a constant field and therefore no induced EMF." },
+{ q:"An ideal transformer has 240 V and 0.50 A in the primary, and 12 V in the secondary. The secondary current is",
+  o:["0.025 A","0.5 A","10 A","5 A"], k:2, r:9, lvl:3,
+  why:"For an ideal transformer VₚIₚ = VₛIₛ, so Iₛ = (240 × 0.50)/12 = 10 A. Voltage steps down, current steps up." },
+
+/* Form 5 · Chapter 5 · Electronics */
+{ q:"Thermionic emission is",
+  o:["the emission of light from a hot filament",
+     "the release of electrons from the surface of a heated metal",
+     "the emission of protons from a heated metal",
+     "the absorption of electrons by a cold cathode"], k:1, r:10, lvl:1,
+  why:"Heating gives surface electrons enough energy to escape. The rate rises with temperature, surface area and the choice of metal." },
+{ q:"On a cathode-ray oscilloscope, the time-base control",
+  o:["changes the vertical size of the trace","focuses the beam into a sharp point",
+     "moves the electron beam horizontally at a steady rate","changes the brightness of the spot"], k:2, r:10, lvl:2,
+  why:"The time-base sweeps the beam across the screen so that time runs along the horizontal axis. The Y-gain controls height." },
+{ q:"A semiconductor diode conducts when it is",
+  o:["forward biased, with the p-side at the higher potential",
+     "reverse biased, with the n-side at the higher potential",
+     "connected either way, since it is ohmic",
+     "forward biased, with the n-side at the higher potential"], k:0, r:10, lvl:1,
+  why:"Conduction needs the p-type side positive. Reversed, the depletion layer widens and almost no current flows." },
+{ q:"Full-wave rectification of an alternating supply needs",
+  o:["one diode","two diodes in series","a single capacitor","four diodes in a bridge arrangement"], k:3, r:10, lvl:2,
+  why:"A bridge of four diodes steers both halves of the a.c. cycle the same way through the load. One diode gives half-wave only." },
+{ q:"In a transistor used as a switch, a small change in the base current",
+  o:["stops the collector current completely in every circuit",
+     "produces an equal change in the collector current",
+     "has no effect on the collector current",
+     "produces a large change in the collector current"], k:3, r:10, lvl:2,
+  why:"The base current controls the collector current, and a small base current can switch a much larger collector current on and off." },
+
+/* Form 5 · Chapter 6 · Nuclear Physics */
+{ q:"When a nucleus emits an alpha particle, its nucleon number and proton number change by",
+  o:["−4 and −4","−4 and −2","0 and +1","−2 and −4"], k:1, r:11, lvl:1,
+  why:"An alpha particle is a helium nucleus, ⁴₂He, so the nucleus loses 4 nucleons and 2 protons." },
+{ q:"A sample starts with 3.6×10¹⁸ radioactive atoms. How many half-lives pass before 4.5×10¹⁷ remain?",
+  o:["4","3","8","2"], k:1, r:11, lvl:2,
+  why:"3.6×10¹⁸ → 1.8×10¹⁸ → 9.0×10¹⁷ → 4.5×10¹⁷: three halvings." },
+{ q:"In a nuclear reaction the mass defect is 1.5×10⁻⁸ kg. The energy released is",
+  o:["1.35×10⁹ J","4.5 J","2.7×10⁹ J","6.75×10⁸ J"], k:0, r:11, lvl:2,
+  why:"E = mc² = (1.5×10⁻⁸)(3.0×10⁸)² = 1.35×10⁹ J." },
+{ q:"The mass of a uranium-235 atom is 235.043925 u. In kilograms this is",
+  o:["1.42×10²⁹ kg","2.14×10⁻²⁸ kg","3.9×10⁻²⁵ kg","3.9×10⁻²² kg"], k:2, r:11, lvl:2,
+  why:"1 u = 1.66×10⁻²⁷ kg, so m = 235.043925 × 1.66×10⁻²⁷ = 3.90×10⁻²⁵ kg." },
+{ q:"A piece of wood has 25% of the carbon-14 activity of a living plant. The half-life of carbon-14 is 5730 years. Its age is",
+  o:["2.29×10⁴ years","1.15×10⁴ years","2865 years","5730 years"], k:1, r:11, lvl:3,
+  why:"25% is ½ × ½, so two half-lives have passed: 2 × 5730 = 11460 years." },
+
+/* Form 5 · Chapter 7 · Quantum Physics */
+{ q:"A photon has a frequency of 5.0×10¹⁴ Hz. Take h = 6.63×10⁻³⁴ J s. Its energy is",
+  o:["1.66×10⁻¹⁹ J","6.63×10⁻¹⁹ J","1.33×10⁻⁴⁸ J","3.31×10⁻¹⁹ J"], k:3, r:12, lvl:1,
+  why:"E = hf = (6.63×10⁻³⁴)(5.0×10¹⁴) = 3.32×10⁻¹⁹ J." },
+{ q:"A photon of wavelength 500 nm has energy",
+  o:["3.98×10⁻²² J","1.1×10⁻⁴⁸ J","9.94×10⁻³² J","3.98×10⁻¹⁹ J"], k:3, r:12, lvl:2,
+  why:"E = hc/λ with λ in metres: (6.63×10⁻³⁴)(3.0×10⁸)/(5.00×10⁻⁷) = 3.98×10⁻¹⁹ J." },
+{ q:"A metal has a work function of 3.0×10⁻¹⁹ J. Its threshold frequency is",
+  o:["2.21×10⁻¹⁵ Hz","1×10⁻²⁷ Hz","4.52×10¹⁴ Hz","1.99×10⁻⁵² Hz"], k:2, r:12, lvl:2,
+  why:"W = hf₀, so f₀ = W/h = 3.0×10⁻¹⁹ / 6.63×10⁻³⁴ = 4.52×10¹⁴ Hz." },
+{ q:"In the photoelectric effect, increasing the intensity of light above the threshold frequency",
+  o:["increases the number of photoelectrons but not their maximum kinetic energy",
+     "increases both the number and the maximum kinetic energy",
+     "increases their maximum kinetic energy but not their number",
+     "changes neither the number nor the energy"], k:0, r:12, lvl:2,
+  why:"Each electron absorbs one photon. Brighter light means more photons, so more electrons and a larger current. Their energy comes from the photon's frequency, which has not changed." },
+{ q:"An electron (m = 9.11×10⁻³¹ kg) moves at 2.0×10⁶ m s⁻¹. Its de Broglie wavelength is",
+  o:["3.31×10⁻⁴⁰ m","1.21×10⁻⁵⁷ m","1.82×10⁻¹⁰ m","3.64×10⁻¹⁰ m"], k:3, r:12, lvl:3,
+  why:"λ = h/mv = 6.63×10⁻³⁴ / (9.11×10⁻³¹ × 2.0×10⁶) = 3.64×10⁻¹⁰ m." },
+{ q:"Light of frequency 8.0×10¹⁴ Hz falls on a metal of work function 3.0×10⁻¹⁹ J. The maximum kinetic energy of the photoelectrons is",
+  o:["-2.3×10⁻¹⁹ J","8.3×10⁻¹⁹ J","2.3×10⁻¹⁹ J","5.3×10⁻¹⁹ J"], k:2, r:12, lvl:3,
+  why:"hf = 5.30×10⁻¹⁹ J, so K(max) = hf − W = 5.30×10⁻¹⁹ − 3.0×10⁻¹⁹ = 2.3×10⁻¹⁹ J." }
+
+];
+
+QUESTIONS.forEach((q, i) => { q.id = "q" + i; });
+/* =========================================================================
+   app.js — the trial itself: rank, XP, quick battles, the paper.
+   ========================================================================= */
+
+"use strict";
+
+/* ---------------- storage ---------------- */
+
+const STORE_KEY = "calc4phyx.v1";
+
+const FRESH = {
+  xp: 0,
+  answered: {},        /* qid -> { t, c, r } */
+  totals: { tried: 0, right: 0 },
+  solved: {},          /* formula id -> 1 */
+  notes: {},           /* realm -> 1 */
+  exams: 0,
+  best: 0,
+  bestTotal: 0,
+  bestCombo: 0,
+  mute: false,
+  badges: {}
+};
+
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+let S = clone(FRESH);
+
+function load(){
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return;
+    const p = JSON.parse(raw);
+    S = Object.assign(clone(FRESH), p);
+    S.totals   = Object.assign({ tried:0, right:0 }, p.totals || {});
+    S.answered = p.answered || {};
+    S.solved   = p.solved || {};
+    S.notes    = p.notes || {};
+    S.badges   = p.badges || {};
+  } catch(e){ /* a lost record is annoying, not fatal */ }
+}
+
+function save(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch(e){}
+}
+
+/* ---------------- ranks ---------------- */
+
+const TITLES = ["","Novice","Apprentice","Tinkerer","Mechanic","Analyst","Scholar",
+                "Physicist","Laureate","Oracle of Motion","CALC4PHYX"];
+
+function levelInfo(xp){
+  let lv = 1, acc = 0, need = 100;
+  while (lv < 99 && xp >= acc + need){
+    acc += need;
+    lv++;
+    need = 100 + (lv - 1) * 60;
+  }
+  return { lv, title: TITLES[lv] || "CALC4PHYX", into: xp - acc, need };
+}
+
+function accuracy(){
+  if (!S.totals.tried) return 0;
+  return Math.round(100 * S.totals.right / S.totals.tried);
+}
+
+function chapterStats(r){
+  let tried = 0, right = 0;
+  for (const id in S.answered){
+    const a = S.answered[id];
+    if (a.r !== r) continue;
+    tried += a.t || 0;
+    right += a.c || 0;
+  }
+  return { tried, right };
+}
+
+function touchedChapters(){
+  const seen = {};
+  for (const id in S.answered) seen[S.answered[id].r] = 1;
+  return Object.keys(seen).length;
+}
+
+function realmLabel(r){ return "F" + REALMS[r].form + " ch" + REALMS[r].ch + " · " + REALMS[r].title; }
+
+/* ---------------- badges ---------------- */
+
+const BADGES = [
+  { id:"first",   g:"🎯", name:"First marks",  test:s => s.totals.right >= 1 },
+  { id:"onfire",  g:"🔥", name:"On a roll",    test:s => s.bestCombo >= 10 },
+  { id:"solver",  g:"🧮", name:"Calculator",   test:s => Object.keys(s.solved).length >= 10 },
+  { id:"map",     g:"🗺️", name:"Cartographer", test:s => touchedChapters() >= 13 },
+  { id:"reader",  g:"📖", name:"Bookworm",     test:s => Object.keys(s.notes).length >= 13 },
+  { id:"exam",    g:"⏱️", name:"Under the clock", test:s => s.exams >= 1 },
+  { id:"ace",     g:"🏆", name:"Ace",          test:s => s.bestTotal > 0 && s.best / s.bestTotal >= 0.8 },
+  { id:"clean",   g:"💎", name:"Clean paper",  test:s => s.bestTotal >= 20 && s.best === s.bestTotal },
+  { id:"grind",   g:"📚", name:"Grinder",      test:s => s.totals.tried >= 100 }
+];
+
+function checkBadges(){
+  const won = [];
+  BADGES.forEach(b => {
+    if (!S.badges[b.id] && b.test(S)){ S.badges[b.id] = 1; won.push(b); }
+  });
+  if (won.length){
+    save();
+    won.forEach((b, i) => setTimeout(() => {
+      toast(b.g + "  " + b.name + " unlocked");
+      sfx("xp");
+    }, i * 700));
+  }
+  return won;
+}
+
+/* ---------------- xp ---------------- */
+
+function addXp(n){
+  if (!n) return;
+  const before = levelInfo(S.xp).lv;
+  S.xp += n;
+  const after = levelInfo(S.xp).lv;
+  save();
+  if (after > before){
+    sfx("level");
+    setTimeout(() => toast("Level " + after + " — " + levelInfo(S.xp).title), 150);
+  }
+}
+
+/* ---------------- sound ---------------- */
+
+let AC = null;
+function beep(freq, dur, type, gain){
+  if (S.mute) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || "sine";
+    o.frequency.value = freq;
+    const t = AC.currentTime;
+    g.gain.setValueAtTime(gain || 0.05, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.08));
+    o.connect(g); g.connect(AC.destination);
+    o.start(t); o.stop(t + (dur || 0.08) + 0.02);
+  } catch(e){}
+}
+
+function sfx(kind){
+  if (S.mute) return;
+  if (kind === "good"){ beep(660, .07); setTimeout(() => beep(880, .1), 70); }
+  else if (kind === "bad"){ beep(190, .16, "sawtooth", .04); }
+  else if (kind === "xp"){ beep(980, .05); setTimeout(() => beep(1240, .06), 55); }
+  else if (kind === "level"){ [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, .11), i * 95)); }
+  else { beep(430, .025, "triangle", .02); }
+}
+
+/* ---------------- toast ---------------- */
+
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("on"), 2200);
+}
+
+/* ---------------- small helpers ---------------- */
+
+const $ = s => document.querySelector(s);
+
+function esc(s){
+  return String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+}
+
+function questionsIn(r){ return QUESTIONS.filter(q => q.r === r); }
+
+function shuffle(a){
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+/* pick the question a student has seen least, so practice actually varies */
+function pickQuestion(realm){
+  let pool = QUESTIONS.filter(q => q.r === realm);
+  if (!pool.length) return null;
+  let least = Infinity;
+  pool.forEach(q => { const a = S.answered[q.id]; const t = a ? a.t : 0; if (t < least) least = t; });
+  const fresh = pool.filter(q => ((S.answered[q.id] && S.answered[q.id].t) || 0) === least);
+  return fresh[Math.floor(Math.random() * fresh.length)];
+}
+
+function recordAnswer(q, correct){
+  const a = S.answered[q.id] || { t:0, c:0, r:q.r };
+  a.t++; a.r = q.r;
+  if (correct) a.c++;
+  S.answered[q.id] = a;
+  S.totals.tried++;
+  if (correct) S.totals.right++;
+  save();
+}
+
+/* ---------------- markup pieces ---------------- */
+
+function meter(pct, cls){
+  const w = Math.max(0, Math.min(100, pct));
+  return '<div class="meter' + (cls ? " " + cls : "") + '"><i style="width:' + w.toFixed(1) + '%"></i></div>';
+}
+
+function ringHTML(pct){
+  const r = 32, c = 2 * Math.PI * r, off = c * (1 - Math.max(0, Math.min(1, pct)));
+  return '<div class="ring"><svg width="78" height="78" viewBox="0 0 78 78" aria-hidden="true">' +
+    '<circle cx="39" cy="39" r="32" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="7"/>' +
+    '<circle cx="39" cy="39" r="32" fill="none" stroke="#3ce0d0" stroke-width="7" stroke-linecap="round" ' +
+    'stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/>' +
+    '</svg><div class="lbl"><b>' + pct.toFixed(0) + '%</b><small>OF LEVEL</small></div></div>';
+}
+
+function hudHTML(){
+  const li = levelInfo(S.xp);
+  const pct = Math.min(100, 100 * li.into / li.need);
+  return '<header class="hud"><div class="hud-in">' +
+    (cur.name !== "home" ? '<button class="icon" data-act="back" aria-label="Back">←</button>' : '') +
+    '<button class="rank" data-act="rank" aria-label="Your rank">' +
+      '<span class="rank-lv">' + li.lv + '</span>' +
+      '<span><b>' + li.title + '</b><small>' + S.xp + ' XP · ' + li.into + '/' + li.need + ' to next</small></span>' +
+    '</button>' +
+    '<div class="hud-right">' +
+      '<div class="xp" title="Progress to the next level"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+      '<button class="icon" data-act="mute" aria-label="Sound">' + (S.mute ? "🔇" : "🔊") + '</button>' +
+    '</div></div></header>';
+}
+
+const TAB_OF = { lab:"lab", labChapter:"lab", formula:"lab",
+                 codex:"codex", note:"codex",
+                 quick:"quick", exam:"exam", examResult:"exam", examReview:"exam",
+                 rank:"rank", home:"home" };
+
+function tabsHTML(){
+  const on = TAB_OF[cur.name] || "home";
+  const t = (id, g, label) =>
+    '<button class="tab' + (on === id ? " on" : "") + '" data-act="tab" data-to="' + id + '">' +
+    '<span class="g">' + g + '</span>' + label + '</button>';
+  return '<nav class="tabbar"><div class="tabbar-in">' +
+    t("home", "🏠", "Home") + t("lab", "🧪", "Lab") + t("codex", "📖", "Codex") +
+    t("quick", "⚡", "Quick") + t("exam", "⏱️", "Paper") + t("rank", "🏅", "Rank") +
+    '</div></nav>';
+}
+
+/* ---------------- navigation ---------------- */
+
+let cur = null;
+let history = [];
+let tick = null;
+let actions = {};
+const SCREENS = {};
+
+function go(name, arg, mode){
+  if (cur && mode !== "replace") history.push(cur);
+  cur = { name, arg: arg === undefined ? null : arg };
+  render();
+}
+
+function back(){
+  if (history.length){ cur = history.pop(); render(); }
+  else go("home", null, "replace");
+}
+
+function render(){
+  if (tick){ clearInterval(tick); tick = null; }
+  const s = SCREENS[cur.name](cur.arg) || {};
+  actions = s.actions || {};
+  const app = document.getElementById("app");
+  app.innerHTML = hudHTML() + '<main id="screen">' + (s.html || "") + '</main>' + tabsHTML();
+  if (s.mount) s.mount();
+  window.scrollTo(0, 0);
+}
+
+/* ---------------- home ---------------- */
+
+function weakestChapter(){
+  let best = -1, bestScore = 2;
+  for (let r = 0; r < REALMS.length; r++){
+    if (!questionsIn(r).length && !formulasIn(r).length) continue;
+    const st = chapterStats(r);
+    const sc = st.tried ? st.right / st.tried : 0;
+    if (sc < bestScore){ bestScore = sc; best = r; }
+  }
+  return best;
+}
+
+SCREENS.home = () => {
+  const li = levelInfo(S.xp);
+  const acc = accuracy();
+  const next = weakestChapter();
+  const st = next >= 0 ? chapterStats(next) : { tried:0, right:0 };
+
+  const html =
+    '<section class="hero">' +
+      '<div class="kicker">Physics 4531 · offline trials</div>' +
+      '<h1>CALC4PHYX</h1>' +
+      '<p class="sub">SPM Physics, Form 4 &amp; Form 5 — solve, practise, sit the paper.</p>' +
+    '</section>' +
+
+    '<div class="stats">' +
+      '<div class="stat"><b>' + S.xp + '</b><small>Total XP</small></div>' +
+      '<div class="stat"><b>' + (S.totals.tried ? acc + "%" : "—") + '</b><small>Accuracy</small></div>' +
+      '<div class="stat"><b>' + S.bestCombo + '</b><small>Best combo</small></div>' +
+    '</div>' +
+
+    '<div class="modes">' +
+      modeCard("lab", "🧪", "The Lab", "Solve any relationship for any symbol", formulasInRealmCount() + " formulas") +
+      modeCard("codex", "📖", "Codex", "Chapter notes and the traps that cost marks", Object.keys(S.notes).length + "/13 read") +
+      modeCard("quick", "⚡", "Quick Battle", "Ten questions, timed, explained", S.totals.tried + " answered") +
+      modeCard("exam", "⏱️", "The Paper", "40 questions · 60 minutes · marked", S.exams ? S.best + "/" + S.bestTotal + " best" : "not sat") +
+      modeCard("rank", "🏅", "Rank", "Level, mastery and badges", li.title) +
+    '</div>' +
+
+    (next >= 0 ?
+      '<div class="sect"><div class="sect-h"><h2>Next move</h2><span>weakest ground first</span></div>' +
+      '<div class="card">' +
+        '<span class="label">' + realmLabel(next) + '</span>' +
+        '<p>' + esc(REALMS[next].flavour) + '</p>' +
+        (st.tried ? '<p class="dim">' + st.right + " right out of " + st.tried + " tries here.</p>" : "") +
+        '<div class="btnrow">' +
+          '<button class="btn primary" data-act="drill" data-r="' + next + '">Drill this chapter</button>' +
+          '<button class="btn ghost" data-act="openNote" data-r="' + next + '">Read the notes</button>' +
+        '</div>' +
+      '</div></div>' : '') +
+
+    '<p class="dim" style="text-align:center;font-size:11.5px;margin-top:22px">' +
+      'Works offline · progress stays on this device</p>';
+
+  return { html, actions: {
+    drill: d => { startQuick(5, Number(d.r)); go("quick"); },
+    openNote: d => go("note", Number(d.r))
+  }};
+};
+
+function formulasInRealmCount(){
+  return FORMULAS.length;
+}
+
+function modeCard(tab, g, title, sub, tag){
+  return '<button class="mode" data-act="tab" data-to="' + tab + '">' +
+    '<span class="g">' + g + '</span>' +
+    '<span><h3>' + title + '</h3><p>' + sub + '</p></span>' +
+    '<span class="tag">' + tag + '</span></button>';
+}
+
+/* ---------------- the lab ---------------- */
+
+SCREENS.lab = () => {
+  let rows = "";
+  for (let r = 0; r < REALMS.length; r++){
+    const n = formulasIn(r).length;
+    if (!n) continue;
+    const solved = formulasIn(r).filter(f => S.solved[f.id]).length;
+    rows += '<button class="row" data-act="open" data-r="' + r + '">' +
+      '<span><span class="t">' + realmLabel(r) + '</span>' +
+      '<span class="s">' + n + ' relationships · ' + solved + ' solved</span></span>' +
+      '<span class="chev ' + (solved === n ? "done" : "") + '">' + (solved === n ? "✓" : "›") + '</span></button>';
+  }
+  return {
+    html: '<div class="sect" style="margin-top:10px"><div class="sect-h"><h2>The Lab</h2><span>pick a chapter</span></div>' +
+          '<div class="rows">' + rows + '</div></div>',
+    actions: { open: d => go("labChapter", Number(d.r)) }
+  };
+};
+
+SCREENS.labChapter = r => {
+  const list = formulasIn(r);
+  let rows = "";
+  list.forEach((f, i) => {
+    rows += '<button class="row" data-act="pick" data-id="' + f.id + '">' +
+      '<span><span class="t mono">' + esc(f.e) + '</span>' +
+      '<span class="s">' + esc(f.n) + '</span></span>' +
+      '<span class="chev ' + (S.solved[f.id] ? "done" : "") + '">' + (S.solved[f.id] ? "✓" : "›") + '</span></button>';
+  });
+  return {
+    html: '<div class="kicker" style="margin-top:8px">Form ' + REALMS[r].form + ' · Chapter ' + REALMS[r].ch + '</div>' +
+          '<h2 style="font-size:20px;margin:4px 0 2px">' + esc(REALMS[r].title) + '</h2>' +
+          '<p class="dim" style="margin:0 0 12px">' + esc(REALMS[r].flavour) + '</p>' +
+          '<div class="rows">' + rows + '</div>',
+    actions: { pick: d => go("formula", { id:d.id }) }
+  };
+};
+
+SCREENS.formula = arg => {
+  const f = FORMULAS.find(x => x.id === arg.id);
+  if (!f) return { html:'<p>That relationship is missing.</p>' };
+
+  const head =
+    '<div class="formula-head">' +
+      '<span class="label">' + realmLabel(f.r) + '</span>' +
+      '<h2>' + esc(f.n) + '</h2>' +
+      '<div class="eq">' + esc(f.e) + '</div>' +
+      '<p style="margin:8px 0 0;font-size:14px">' + esc(f.m) + '</p>' +
+    '</div>' +
+    '<div class="card" style="margin-top:10px">' +
+      '<span class="label">Use it when</span><p>' + esc(f.u) + '</p>' +
+      '<div class="notes">' +
+        '<div class="note-box"><b>Applies.</b> ' + esc(f.c) + '</div>' +
+        '<div class="note-box warn"><b>Watch.</b> ' + esc(f.w) + '</div>' +
+        '<div class="note-box"><b>Rearranged.</b> <span class="mono">' + esc(f.re) + '</span></div>' +
+      '</div>' +
+    '</div>';
+
+  if (arg.target == null){
+    let chips = "";
+    f.vars.forEach((v, i) => {
+      chips += '<button class="btn" data-act="target" data-i="' + i + '">' +
+        '<span class="mono">' + esc(v.sym) + '</span> <span class="dim" style="font-size:12px">' + esc(v.name) + '</span></button>';
+    });
+    return {
+      html: head +
+        '<div class="sect"><div class="sect-h"><h2>Solve for</h2><span>anything can be the subject</span></div>' +
+        '<div class="btnrow">' + chips + '</div></div>',
+      actions: { target: d => go("formula", { id:f.id, target:Number(d.i) }, "replace") }
+    };
+  }
+
+  const ti = arg.target;
+  let fields = "";
+  f.vars.forEach((v, i) => {
+    if (i === ti) return;
+    const ph = v.isConst ? numToText(v.def) + " (default)" : (v.unit || "number");
+    fields += '<div class="field"><div class="fl"><span><b>' + esc(v.sym) + '</b> &nbsp;' + esc(v.name) + '</span>' +
+      '<span>' + esc(v.unit) + '</span></div>' +
+      '<input type="text" inputmode="decimal" id="in' + i + '" placeholder="' + esc(ph) + '" autocomplete="off"></div>';
+  });
+
+  return {
+    html: head +
+      '<div class="sect"><div class="sect-h"><h2>Solve for ' + esc(f.vars[ti].sym) + '</h2>' +
+      '<span>' + esc(f.vars[ti].name) + '</span></div>' +
+      fields +
+      '<div class="btnrow"><button class="btn primary" data-act="solve" style="flex:1">Solve</button>' +
+      '<button class="btn ghost" data-act="targets">change subject</button></div>' +
+      '<div id="result"></div></div>',
+    actions: {
+      targets: () => go("formula", { id:f.id }, "replace"),
+      solve: () => {
+        const given = new Array(f.vars.length).fill(0);
+        for (let i = 0; i < f.vars.length; i++){
+          if (i === ti) continue;
+          const box = document.getElementById("in" + i);
+          box.style.borderColor = "";
+          const raw = (box.value || "").trim().replace(/,/g, ".");
+          if (raw === ""){
+            if (f.vars[i].isConst) given[i] = f.vars[i].def;
+            else { invalid(box, "Enter a value for " + f.vars[i].sym); return; }
+            continue;
+          }
+          const num = Number(raw);
+          if (!isFinite(num)) { invalid(box, "That is not a number."); return; }
+          given[i] = num;
+        }
+        const out = solveWith(f, ti, given);
+        const box = document.getElementById("result");
+        if (!out.ok){
+          sfx("bad");
+          box.innerHTML = '<div class="result pop" style="border-color:rgba(255,107,125,.5);background:rgba(255,107,125,.08)">' +
+            '<span class="label">cannot solve</span><div class="big err" style="font-size:15px">' + esc(out.err) + '</div></div>';
+          return;
+        }
+        const fresh = !S.solved[f.id];
+        if (fresh){ S.solved[f.id] = 1; addXp(5); checkBadges(); }
+        sfx("good");
+        box.innerHTML =
+          '<div class="result pop">' +
+            '<span class="label">working</span>' +
+            '<div class="work">' + out.lines.map(esc).join("\n") + '</div>' +
+            '<div style="margin-top:12px"><span class="label">answer</span>' +
+            '<div class="big">' + esc(f.vars[ti].sym) + ' = ' + numToText(out.value) + fmtUnit(f.vars[ti].unit) + '</div></div>' +
+            (out.value < 0 ? '<p style="font-size:12.5px;margin:8px 0 0;color:#ffe1a8">Negative answer — check the direction convention, or whether these values can all be true at once.</p>' : '') +
+            (fresh ? '<p style="font-size:12.5px;margin:8px 0 0;color:var(--green)">+5 XP · first solve</p>' : '') +
+          '</div>';
+        box.scrollIntoView({ block:"nearest" });
+      }
+    }
+  };
+
+  function invalid(box, msg){
+    sfx("bad");
+    box.style.borderColor = "rgba(255,107,125,.8)";
+    box.focus();
+    toast(msg);
+  }
+};
+
+/* ---------------- the codex ---------------- */
+
+SCREENS.codex = () => {
+  let rows = "";
+  REALMS.forEach((R, r) => {
+    const st = chapterStats(r);
+    const read = !!S.notes[r];
+    rows += '<button class="row" data-act="open" data-r="' + r + '">' +
+      '<span><span class="t">F' + R.form + ' ch' + R.ch + ' · ' + esc(R.title) + '</span>' +
+      '<span class="s">' + (st.tried ? st.right + "/" + st.tried + " right" : (read ? "read" : "not opened")) + '</span></span>' +
+      '<span class="chev ' + (read ? "done" : "") + '">' + (read ? "✓" : "›") + '</span></button>';
+  });
+  return {
+    html: '<div class="sect" style="margin-top:10px"><div class="sect-h"><h2>Codex</h2><span>the notes behind the numbers</span></div>' +
+          '<div class="rows two">' + rows + '</div></div>',
+    actions: { open: d => go("note", Number(d.r)) }
+  };
+};
+
+SCREENS.note = r => {
+  const n = NOTES[r], R = REALMS[r];
+
+  let points = "", traps = "";
+  n.points.forEach((p, i) => {
+    points += '<div class="pt"><span class="n">' + (i + 1) + '</span><span>' + esc(p) + '</span></div>';
+  });
+  n.traps.forEach(t => {
+    traps += '<div class="trap"><span class="d">▸</span><span>' + esc(t) + '</span></div>';
+  });
+
+  return {
+    html: '<div class="kicker" style="margin-top:8px">F' + R.form + ' · Chapter ' + R.ch + '</div>' +
+      '<h2 style="font-size:20px;margin:4px 0 8px">' + esc(R.title) + '</h2>' +
+      '<div class="card" style="border-color:rgba(60,224,208,.3)">' +
+        '<p style="font-size:15px;color:#eafffb">' + esc(n.headline) + '</p></div>' +
+      '<div class="card" style="margin-top:10px">' +
+        '<span class="label">What gets marked</span>' + points +
+        '<div style="margin-top:14px"><span class="label" style="color:var(--amber)">Where marks are lost</span>' + traps + '</div>' +
+      '</div>' +
+      '<div class="btnrow">' +
+        '<button class="btn primary" data-act="drill" style="flex:1">Drill this chapter</button>' +
+        (formulasIn(r).length ? '<button class="btn ghost" data-act="lab">Open the formulas</button>' : '') +
+      '</div>',
+    mount: () => {
+      if (!S.notes[r]){ S.notes[r] = 1; addXp(4); save(); checkBadges(); }
+    },
+    actions: {
+      drill: () => { startQuick(5, r); go("quick"); },
+      lab: () => go("labChapter", r)
+    }
+  };
+};
+
+/* ---------------- quick battle ---------------- */
+
+let Q = null;
+
+function startQuick(n, realm){
+  let picks = [];
+  if (realm != null){
+    for (let k = 0; k < n; k++){
+      const q = pickQuestion(realm);
+      if (q) picks.push(q.id);
+    }
+  } else {
+    const chapters = REALMS.map((_, r) => r).filter(r => questionsIn(r).length);
+    shuffle(chapters);
+    for (let k = 0; k < chapters.length && picks.length < n; k++){
+      const q = pickQuestion(chapters[k]);
+      if (q) picks.push(q.id);
+    }
+    while (picks.length < n){
+      const q = pickQuestion(chapters[Math.floor(Math.random() * chapters.length)]);
+      if (!q) break;
+      picks.push(q.id);
+    }
+  }
+  Q = { picks, i:0, score:0, combo:0, best:0, chosen:-1, reveal:false, left:30, xp:0, done:false, realm, wrong:[] };
+}
+
+SCREENS.quick = () => {
+  if (!Q) startQuick(10, null);
+  if (Q.done) return quickSummary();
+  return quickQuestion();
+};
+
+function quickQuestion(){
+  const q = QUESTIONS.find(x => x.id === Q.picks[Q.i]);
+  const chosen = Q.chosen, reveal = Q.reveal;
+  const combo = Q.combo;
+
+  const fb = reveal
+    ? '<div class="fb ' + (chosen === q.k ? "good" : "bad") + '">' +
+        '<span class="lbl">' + (chosen === q.k ? "correct" : chosen < 0 ? "time" : "not this time") + '</span>' +
+        '<p style="margin:6px 0 0;font-weight:600">' + (chosen === q.k ? "+" + Q.lastXp + " XP" + (combo > 1 ? " · combo ×" + combo : "") : "Answer: " + "ABCD"[q.k]) + '</p>' +
+        '<p style="margin:6px 0 0;font-size:13.5px">' + esc(q.why) + '</p>' +
+      '</div>' +
+      '<div class="btnrow"><button class="btn primary wide" data-act="next">' +
+        (Q.i + 1 >= Q.picks.length ? "See the result" : "Next question") + '</button></div>'
+    : '<div class="timer" id="tbar' + (Q.left <= 10 ? " low" : "") + '"><i id="tfill" style="width:' + (Q.left / 30 * 100) + '%"></i></div>' +
+      '<div class="timer-txt"><span>combo ' + (combo || 0) + '</span><span id="tlabel">' + Q.left + 's</span></div>';
+
+  return {
+    html: '<div class="qhead" style="margin-top:6px">' +
+        '<span>Quick battle</span><span class="sp"></span><span>' + (Q.i + 1) + ' / ' + Q.picks.length + '</span>' +
+      '</div>' +
+      '<div class="qcard">' +
+        '<p class="qstem">' + esc(q.q) + '</p>' +
+        optionsHTML(q, chosen, reveal) +
+        fb +
+      '</div>',
+    mount: () => {
+      if (reveal || Q.done) return;
+      tick = setInterval(() => {
+        Q.left--;
+        const fill = document.getElementById("tfill");
+        const label = document.getElementById("tlabel");
+        const bar = document.getElementById("tbar");
+        if (fill){ fill.style.width = Math.max(0, Q.left / 30 * 100) + "%"; if (Q.left <= 10) fill.parentElement.classList.add("low"); }
+        if (label) label.textContent = Math.max(0, Q.left) + "s";
+        if (bar && Q.left <= 10) bar.classList.add("low");
+        if (Q.left <= 0){ answerQuick(-1); }
+      }, 1000);
+    },
+    actions: {
+      answer: d => answerQuick(Number(d.i)),
+      next: () => {
+        Q.i++;
+        Q.chosen = -1; Q.reveal = false; Q.left = 30;
+        if (Q.i >= Q.picks.length){
+          Q.done = true;
+          addXp(5 + Q.score);
+          save(); checkBadges();
+        }
+        render();
+      }
+    }
+  };
+}
+
+function answerQuick(i){
+  if (Q.reveal || Q.done) return;
+  if (tick){ clearInterval(tick); tick = null; }
+
+  const q = QUESTIONS.find(x => x.id === Q.picks[Q.i]);
+  const correct = i === q.k;
+
+  Q.chosen = i;
+  Q.reveal = true;
+  Q.lastXp = 0;
+
+  if (correct){
+    Q.combo++;
+    if (Q.combo > Q.best) Q.best = Q.combo;
+    if (Q.combo > S.bestCombo){ S.bestCombo = Q.combo; }
+    const speed = Math.min(5, Math.floor(Q.left / 6));
+    const xp = 10 + 4 * Math.min(Q.combo - 1, 5) + speed;
+    Q.lastXp = xp;
+    Q.xp += xp;
+    Q.score++;
+    addXp(xp);
+    sfx("good");
+  } else {
+    Q.combo = 0;
+    if (Q.wrong.indexOf(q.id) < 0) Q.wrong.push(q.id);
+    sfx("bad");
+  }
+
+  recordAnswer(q, correct);
+  checkBadges();
+  render();
+}
+
+function quickSummary(){
+  const pct = Math.round(100 * Q.score / Q.picks.length);
+  let wrong = "";
+  Q.wrong.forEach(id => {
+    const q = QUESTIONS.find(x => x.id === id);
+    wrong += '<div class="card" style="margin-top:8px">' +
+      '<span class="label">' + realmLabel(q.r) + '</span>' +
+      '<p style="font-weight:600;margin:4px 0 0">' + esc(q.q) + '</p>' +
+      '<p style="margin:6px 0 0;color:var(--green);font-size:13.5px">Answer: ' + "ABCD"[q.k] + ' · ' + esc(q.o[q.k]) + '</p>' +
+      '<p class="dim" style="margin:4px 0 0;font-size:13px">' + esc(q.why) + '</p></div>';
+  });
+
+  return {
+    html: '<div class="sect" style="margin-top:10px">' +
+        '<div class="kicker">Quick battle · finished</div>' +
+        '<h2 style="font-size:26px;margin:4px 0 10px">' + Q.score + ' of ' + Q.picks.length + '</h2>' +
+        '<div class="stats" style="margin-top:0">' +
+          '<div class="stat"><b>' + pct + '%</b><small>Score</small></div>' +
+          '<div class="stat"><b>+' + Q.xp + '</b><small>XP earned</small></div>' +
+          '<div class="stat"><b>' + Q.best + '</b><small>Best combo</small></div>' +
+        '</div>' +
+        '<p class="dim" style="margin:12px 0 0">' +
+          (pct >= 90 ? "Steady. Keep the working on paper, not in your head."
+           : pct >= 60 ? "Closer than it looks. Read the trap lines in the chapter notes."
+           : "Start with the notes, then come back. Guessing teaches nothing.") + '</p>' +
+        '<div class="btnrow">' +
+          '<button class="btn primary" data-act="again" style="flex:1">Ten more</button>' +
+          '<button class="btn ghost" data-act="tab" data-to="codex">Read the notes</button>' +
+        '</div>' +
+      '</div>' +
+      (wrong ? '<div class="sect"><div class="sect-h"><h2>Worth another look</h2></div>' + wrong + '</div>' : ''),
+    actions: {
+      again: () => { startQuick(10, null); go("quick", null, "replace"); }
+    }
+  };
+}
+
+/* ---------------- the paper ---------------- */
+
+let E = null;
+const PAPER_MINUTES = 60;
+const PAPER_SIZE = 40;
+
+function startExam(){
+  const idx = shuffle(QUESTIONS.map((_, i) => i)).slice(0, Math.min(PAPER_SIZE, QUESTIONS.length));
+  E = { picks: idx, answers: new Array(idx.length).fill(-1), i: 0, sel: -1,
+        left: PAPER_MINUTES * 60, done: false, score: 0, xp: 0 };
+}
+
+SCREENS.exam = () => {
+  if (!E || E.done) startExam();
+  return examQuestion();
+};
+
+function clockText(sec){
+  sec = Math.max(0, sec);
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+function examQuestion(){
+  const q = QUESTIONS[E.picks[E.i]];
+  const answered = E.answers.filter(a => a >= 0).length;
+
+  return {
+    html: '<div class="qhead" style="margin-top:6px">' +
+        '<span>The paper</span><span class="sp"></span>' +
+        '<span id="clock">' + clockText(E.left) + '</span></div>' +
+      '<div class="timer' + (E.left < 300 ? " low" : "") + '" id="ebar" style="margin-top:8px"><i id="efill" style="width:' + (E.left / (PAPER_MINUTES * 60) * 100) + '%"></i></div>' +
+      '<div class="qhead" style="margin-top:10px"><span>' + (E.i + 1) + ' / ' + E.picks.length + '</span>' +
+        '<span class="sp"></span><span id="answered">' + answered + ' answered</span></div>' +
+      '<div class="qcard">' +
+        '<p class="qstem">' + esc(q.q) + '</p>' +
+        q.o.map((o, i) => '<button class="opt" data-act="choose" data-i="' + i + '">' +
+          '<span class="k">' + "ABCD"[i] + '</span><span>' + esc(o) + '</span></button>').join("") +
+      '</div>' +
+      '<div class="btnrow">' +
+        '<button class="btn ghost" data-act="skip">Skip</button>' +
+        '<button class="btn ghost" data-act="handin">Hand in</button>' +
+      '</div>',
+    mount: () => {
+      tick = setInterval(() => {
+        E.left--;
+        const c = document.getElementById("clock");
+        const f = document.getElementById("efill");
+        if (c) c.textContent = clockText(E.left);
+        if (f) f.style.width = Math.max(0, E.left / (PAPER_MINUTES * 60) * 100) + "%";
+        if (E.left <= 0){ finishExam(); }
+      }, 1000);
+    },
+    actions: {
+      choose: d => {
+        E.answers[E.i] = Number(d.i);
+        sfx("tap");
+        advanceExam();
+      },
+      skip: () => { E.answers[E.i] = -1; advanceExam(); },
+      handin: () => {
+        if (confirm("Hand the paper in now? Unanswered questions score nothing.")) finishExam();
+      }
+    }
+  };
+}
+
+function advanceExam(){
+  E.i++;
+  if (E.i >= E.picks.length) finishExam();
+  else render();
+}
+
+function finishExam(){
+  if (E.done) return;
+  if (tick){ clearInterval(tick); tick = null; }
+  if (E.i < E.picks.length && !E.done){
+    /* any unanswered questions in the part not reached count as skipped */
+  }
+  E.done = true;
+
+  const n = E.picks.length;
+  let score = 0;
+  E.picks.forEach((qi, i) => { if (E.answers[i] === QUESTIONS[qi].k) score++; });
+
+  const pct = n ? Math.round(100 * score / n) : 0;
+  const xp = score * 7 + (pct >= 80 ? 30 : 0);
+  E.score = score; E.pct = pct; E.xp = xp;
+
+  S.exams++;
+  if (n > 0 && (S.bestTotal === 0 || score / n > S.best / S.bestTotal)){
+    S.best = score; S.bestTotal = n;
+  }
+  addXp(xp);
+  save();
+  checkBadges();
+  sfx("level");
+  go("examResult", null, "replace");
+}
+
+SCREENS.examResult = () => {
+  const n = E.picks.length;
+  const answered = E.answers.filter(a => a >= 0).length;
+  const wrong = E.picks.filter((qi, i) => E.answers[i] !== QUESTIONS[qi].k).length;
+
+  return {
+    html: '<div class="sect" style="margin-top:10px">' +
+        '<div class="kicker">The paper · marked</div>' +
+        '<h2 style="font-size:26px;margin:4px 0 4px">' + E.score + ' / ' + n + '</h2>' +
+        '<div class="stats" style="margin-top:8px">' +
+          '<div class="stat"><b>' + E.pct + '%</b><small>Score</small></div>' +
+          '<div class="stat"><b>+' + E.xp + '</b><small>XP earned</small></div>' +
+          '<div class="stat"><b>' + answered + '</b><small>Answered</small></div>' +
+        '</div>' +
+        '<div class="card" style="margin-top:12px">' +
+          '<span class="label">How it reads</span>' +
+          '<p>' + (E.pct >= 80 ? "A strong paper. Walk the review anyway — the missed marks are the ones you will meet again."
+              : E.pct >= 50 ? "Half of it is there. The review list is your next revision session."
+              : "The notes first, then this paper again. There is no shame in starting over.") + '</p>' +
+        '</div>' +
+        '<div class="btnrow">' +
+          (wrong ? '<button class="btn primary" data-act="review" style="flex:1">Review ' + wrong + ' missed</button>' : '') +
+          '<button class="btn ghost" data-act="again">New paper</button>' +
+          '<button class="btn ghost" data-act="home">Home</button>' +
+        '</div>' +
+      '</div>',
+    actions: {
+      review: () => go("examReview"),
+      again: () => { startExam(); go("exam", null, "replace"); },
+      home: () => go("home", null, "replace")
+    }
+  };
+};
+
+SCREENS.examReview = () => {
+  let html = '<div class="sect" style="margin-top:10px"><div class="sect-h"><h2>Review</h2><span>your answers, marked</span></div>';
+  let count = 0;
+
+  E.picks.forEach((qi, i) => {
+    const q = QUESTIONS[qi];
+    const a = E.answers[i];
+    if (a === q.k) return;
+    count++;
+    html += '<div class="card" style="margin-top:10px">' +
+      '<span class="label">' + realmLabel(q.r) + '</span>' +
+      '<p style="font-weight:600;margin:6px 0 8px">' + esc(q.q) + '</p>' +
+      '<p style="margin:2px 0;font-size:13.5px;color:' + (a < 0 ? "var(--amber)" : "var(--red)") + '">' +
+        (a < 0 ? "Skipped" : "You chose " + "ABCD"[a] + " · " + esc(q.o[a])) + '</p>' +
+      '<p style="margin:2px 0;font-size:13.5px;color:var(--green)">Answer: ' + "ABCD"[q.k] + ' · ' + esc(q.o[q.k]) + '</p>' +
+      '<p class="dim" style="margin:8px 0 0;font-size:13px">' + esc(q.why) + '</p>' +
+    '</div>';
+  });
+
+  if (!count) html += '<div class="card"><p>A clean paper — nothing to review.</p></div>';
+  html += '<div class="btnrow"><button class="btn primary wide" data-act="back">Back to the result</button></div></div>';
+
+  return { html };
+};
+
+/* ---------------- rank ---------------- */
+
+SCREENS.rank = () => {
+  const li = levelInfo(S.xp);
+  const pct = Math.min(100, 100 * li.into / li.need);
+  const acc = accuracy();
+
+  let chapters = "";
+  REALMS.forEach((R, r) => {
+    const st = chapterStats(r);
+    const p = st.tried ? Math.round(100 * st.right / st.tried) : 0;
+    chapters += '<div class="row" style="cursor:default">' +
+      '<span><span class="t" style="font-size:13.5px">F' + R.form + ' ch' + R.ch + ' · ' + esc(R.title) + '</span>' +
+      meter(p) +
+      '<span class="s">' + (st.tried ? st.right + "/" + st.tried + " · " + p + "%" : "not started") + '</span></span>' +
+      '<span class="s">' + (S.notes[r] ? "read" : "") + '</span></div>';
+  });
+
+  let badges = "";
+  BADGES.forEach(b => {
+    const on = !!S.badges[b.id];
+    badges += '<div class="badge ' + (on ? "on" : "off") + '" title="' + esc(b.name) + '">' +
+      '<span class="g">' + b.g + '</span><span>' + esc(b.name) + '</span></div>';
+  });
+
+  return {
+    html: '<div class="sect" style="margin-top:10px">' +
+        '<div class="kicker">Your record</div>' +
+        '<h2 style="font-size:22px;margin:4px 0 12px">' + li.title + ' · level ' + li.lv + '</h2>' +
+        '<div class="big-lv">' + ringHTML(pct) +
+          '<div style="flex:1"><div class="mono" style="font-size:13px;color:var(--dim)">' + S.xp + ' XP total</div>' +
+            '<div style="font-weight:600;margin:2px 0 4px">' + li.into + ' / ' + li.need + ' to level ' + (li.lv + 1) + '</div>' +
+            meter(pct) +
+            '<div class="mono" style="font-size:11.5px;color:var(--dim);margin-top:6px">' +
+              S.totals.tried + ' answered · ' + acc + '% right · best combo ' + S.bestCombo + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="sect"><div class="sect-h"><h2>Badges</h2><span>' +
+        Object.keys(S.badges).length + " / " + BADGES.length + '</span></div>' +
+        '<div class="badges">' + badges + '</div></div>' +
+
+      '<div class="sect"><div class="sect-h"><h2>Chapter mastery</h2><span>right out of tried</span></div>' +
+        '<div class="rows">' + chapters + '</div></div>' +
+
+      '<div class="sect"><div class="sect-h"><h2>The record</h2></div>' +
+        '<div class="card">' +
+          '<p class="dim" style="margin:0">Papers sat: ' + S.exams +
+            (S.bestTotal ? " · best " + S.best + "/" + S.bestTotal : "") + '</p>' +
+          '<p class="dim" style="margin:4px 0 0">Solved relationships: ' + Object.keys(S.solved).length + " / " + FORMULAS.length + '</p>' +
+          '<p class="dim" style="margin:4px 0 0">Notes read: ' + Object.keys(S.notes).length + " / 13</p>" +
+          '<div class="btnrow"><button class="btn danger" data-act="reset">Clear progress</button></div>' +
+        '</div>' +
+      '</div>',
+    actions: {
+      reset: () => {
+        if (!confirm("Clear every point of progress? This cannot be undone.")) return;
+        S = clone(FRESH);
+        save();
+        toast("Progress cleared");
+        go("home", null, "replace");
+      }
+    }
+  };
+};
+
+/* ---------------- options ---------------- */
+
+function optionsHTML(q, chosen, reveal){
+  return q.o.map((o, i) => {
+    let cls = "opt";
+    if (reveal){
+      if (i === q.k) cls += " right";
+      else if (i === chosen) cls += " wrong";
+    }
+    return '<button class="' + cls + '" data-act="answer" data-i="' + i + '"' + (reveal ? " disabled" : "") + '>' +
+      '<span class="k">' + "ABCD"[i] + '</span><span>' + esc(o) + '</span></button>';
+  }).join("");
+}
+
+/* ---------------- global actions ---------------- */
+
+const COMMON = {
+  back: () => back(),
+  rank: () => go("rank"),
+  mute: () => { S.mute = !S.mute; save(); render(); if (!S.mute) beep(660, .06); },
+  tab: d => {
+    const to = d.to;
+    if (to === "home"){ go("home"); return; }
+    if (to === "quick" && Q && Q.done){ startQuick(10, null); go("quick"); return; }
+    if (cur.name === to){ render(); return; }
+    go(to);
+  }
+};
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const act = b.dataset.act;
+  const fn = actions[act] || COMMON[act];
+  if (fn){ e.preventDefault(); fn(b.dataset, b); }
+});
+
+/* keyboard: Enter to solve, 1–4 or A–D to answer, Enter to move on */
+document.addEventListener("keydown", e => {
+  const typing = e.target && e.target.tagName === "INPUT";
+  if (typing){
+    if (e.key === "Enter" && actions.solve){ e.preventDefault(); actions.solve(); }
+    return;
+  }
+  const k = e.key.toLowerCase();
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+  if (cur.name === "quick" && Q && !Q.done){
+    if (!Q.reveal && "1234".indexOf(k) >= 0){ e.preventDefault(); answerQuick(Number(k) - 1); return; }
+    if (!Q.reveal && "abcd".indexOf(k) >= 0){ e.preventDefault(); answerQuick("abcd".indexOf(k)); return; }
+    if (Q.reveal && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); actions.next(); }
+    return;
+  }
+  if (cur.name === "exam" && E && !E.done){
+    if ("1234".indexOf(k) >= 0){ e.preventDefault(); actions.choose({ i:String(Number(k) - 1) }); return; }
+    if ("abcd".indexOf(k) >= 0){ e.preventDefault(); actions.choose({ i:String("abcd".indexOf(k)) }); }
+  }
+});
+
+/* ---------------- start ---------------- */
+
+load();
+cur = { name:"home", arg:null };
+render();
+</script>
+</body>
+</html>
