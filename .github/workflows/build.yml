@@ -1,0 +1,49 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  c:
+    name: C program
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        working-directory: c
+        run: make
+
+      - name: Smoke test
+        working-directory: c
+        run: |
+          # the menu must come up and the program must exit cleanly on q
+          printf 'q\n' | ./calc4phyx --plain | tee /tmp/menu.txt
+          grep -q 'C A L C 4 P H Y X' /tmp/menu.txt
+          grep -q 'Quick Practice' /tmp/menu.txt
+          grep -q 'take care.' /tmp/menu.txt
+
+  html:
+    name: Single-file build is current
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Rebuild from src/
+        run: ./build.sh
+
+      - name: Fail if calc4phyx.html is out of date
+        run: |
+          if ! git diff --quiet -- calc4phyx.html; then
+            echo "calc4phyx.html does not match src/ — run ./build.sh and commit the result." >&2
+            git diff --stat -- calc4phyx.html >&2
+            exit 1
+          fi
+          echo "calc4phyx.html matches src/."
