@@ -146,11 +146,52 @@ decimal separator, because on a phone keyboard a comma is what you get.
 
 ---
 
+## The origin: the C program
+
+Before the HTML there was a terminal program, and it is kept here in `c/` — the whole
+thing, 6,135 lines of C11, standard library only. Same syllabus, same five ideas, no
+browser:
+
+```
+  PHYSICS 4531
+  C A L C 4 P H Y X
+  SPM Physics · Form 4 & Form 5
+  ────────────────────────────────────────────────────────────────
+  1   Calculator        any relationship, any symbol
+  2   Learning Hub      the notes behind the numbers
+  3   Quick Practice    ten questions, explained
+  4   Exam Practice     a marked paper, sixty minutes
+  5   Progress          your record
+```
+
+Build and run it:
+
+```bash
+cd c
+make                 # cc -std=c11 -O2 -Wall -Wextra -o calc4phyx CALC4PHYX.c
+./calc4phyx          # colour
+./calc4phyx --plain  # no escape codes, for logs and odd terminals
+./calc4phyx --reset  # clear saved progress
+```
+
+It writes progress to `~/.calc4phyx/profile.dat` — the same XP, badges and chapter
+mastery the browser version keeps in `localStorage`, just in a file. Compiles clean
+under `gcc 16.1.1` with `-Wall -Wextra` and needs no `-lm`: the solvers are written out
+longhand rather than leaning on `math.h`.
+
+The port kept its shape. The C engine deliberately knows nothing about the screen —
+every solver takes numbers and returns a number — which is why the same 56 relationships
+and the same guards (divide by zero, negative discriminant, no real root) moved into
+`src/engine.js` without being redesigned. What the browser added is the part a terminal
+is bad at: touch targets, per-question timing bars, review screens, and sound.
+
 ## Repository layout
 
 ```
 calc4phyx.html        the game — this is the file you open and share
 index.html            redirect, so the Pages link lands on the game
+c/CALC4PHYX.c         the original terminal program
+c/Makefile            builds it with make
 src/head.html         page shell and all CSS
 src/engine.js         maths kit, 56 solvers, formatting, working lines
 src/data-formulas-a.js  chapters + Form 4 formulas
